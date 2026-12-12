@@ -1,0 +1,736 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>局域网传输神器 LocalSend | 极客的赛博空间 | AI、工具、资源、技术</title><meta name="author" content="Geek"><meta name="copyright" content="Geek"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="LocalSend 开源局域网传输软件：跨平台去中心化文件传输，支持 Windows、macOS、Linux、Android、iOS 全平台，苹果系设备免数据线互传。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="局域网传输神器 LocalSend">
+<meta property="og:url" content="https://macin.top/posts/1bebf421/">
+<meta property="og:site_name" content="极客的赛博空间 | AI、工具、资源、技术">
+<meta property="og:description" content="LocalSend 开源局域网传输软件：跨平台去中心化文件传输，支持 Windows、macOS、Linux、Android、iOS 全平台，苹果系设备免数据线互传。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://macin.top/img/covers/1bebf421.webp">
+<meta property="article:published_time" content="2025-08-22T04:19:48.000Z">
+<meta property="article:modified_time" content="2026-12-10T00:45:42.000Z">
+<meta property="article:author" content="Geek">
+<meta property="article:tag" content="开源">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://macin.top/img/covers/1bebf421.webp"><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "局域网传输神器 LocalSend",
+  "url": "https://macin.top/posts/1bebf421/",
+  "image": "https://macin.top/img/covers/1bebf421.webp",
+  "datePublished": "2025-08-22T04:19:48.000Z",
+  "dateModified": "2026-12-10T00:45:42.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Geek",
+      "url": "https://macin.top"
+    }
+  ],
+  "description": "LocalSend 开源局域网传输软件：跨平台去中心化文件传输，支持 Windows、macOS、Linux、Android、iOS 全平台，苹果系设备免数据线互传。",
+  "inLanguage": "zh-CN",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://macin.top/posts/1bebf421/"
+  },
+  "isPartOf": {
+    "@type": "Blog",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://macin.top/img/avatar.png"
+    }
+  },
+  "wordCount": 2937,
+  "timeRequired": "PT7M",
+  "keywords": "开源",
+  "articleSection": "software"
+}
+</script><link rel="shortcut icon" href="/img/ast.webp"><link rel="canonical" href="https://macin.top/posts/1bebf421/"><link rel="preload" as="image" href="/img/covers/1bebf421.webp" fetchpriority="high"/><link rel="stylesheet" href="/css/index.css?v=c12dae1f"><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1"></noscript><link rel="stylesheet" href="/pluginsSrc/node-snackbar/dist/snackbar.min.css?v=0.1.16" media="print" onload="this.media='all'"><link rel="stylesheet" href="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.css?v=6.1.14" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.json","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":10},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":false,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: '/pluginsSrc/@egjs/infinitegrid/dist/infinitegrid.min.js?v=4.13.0',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: true,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '局域网传输神器 LocalSend',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="preload" as="image" href="/img/astronaut.webp" fetchpriority="high"><link rel="stylesheet" href="/css/hebing.css?v=cb851be8"><script defer fetchpriority="low" data-domain="macin.top" src="https://pl.2020620.xyz/js/script.tagged-events.outbound-links.js"></script><script defer src="/js/affiliate-track.js?v=17f9574f"></script><script defer src="/js/google-funding-choices.js?v=07bc93c5"></script><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><link rel="dns-prefetch" href="https://comments.macin.top"><link rel="preconnect" href="https://comments.macin.top" crossorigin><script>
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://fundingchoicesmessages.google.com/i/pub-7304614629052385?ers=1';
+      document.head.appendChild(s);
+    };
+    // 首次交互立刻加载；否则 6 秒后再拉（不参与首屏，也不拖慢 load）
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 6000);
+  })();
+</script>
+<script>
+  (function() {
+    function signalGooglefcPresent() {
+      if (!window.frames['googlefcPresent']) {
+        if (document.body) {
+          const iframe = document.createElement('iframe');
+          iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px; display: none;';
+          iframe.name = 'googlefcPresent';
+          document.body.appendChild(iframe);
+        } else {
+          setTimeout(signalGooglefcPresent, 0);
+        }
+      }
+    }
+    signalGooglefcPresent();
+  })();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HVDT2NRNTQ');
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-HVDT2NRNTQ';
+      document.head.appendChild(s);
+    };
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 5000);
+  })();
+</script>
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/atom+xml">
+<link rel="alternate" href="/rss2.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/rss+xml">
+<meta name="keywords" content="开源">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "LocalSend 必须连同一个路由器吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "是的，LocalSend 走纯局域网直连，不经过中继服务器，双方必须处于同一网段且能互相访问。家用场景连同一个路由器即可，跨公网一般不通。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "设备列表里看不到对方怎么办？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "先确认是否同网段，对比两边 IP 和子网掩码，再查路由器是否开了 AP 隔离（客户端隔离、无线隔离）。公司网络、酒店 Wi-Fi、校园网通常也做了类似隔离，可关掉隔离功能或改用手机热点组临时局域网。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Windows 接收不到请求怎么排查？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "多半是首次运行时在弹窗里选了「公用网络」，入站规则被收紧。到「Windows 安全中心 → 防火墙和网络保护 → 允许应用通过防火墙」里，确认 LocalSend 在专用和公用两栏都被勾选。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "快速保存要不要打开？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "自己两台设备之间互传可以开，接收文件不再逐次确认。在公共或办公网络里建议关闭，防止被陌生设备塞文件。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "传输速度慢是什么原因？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "2.4G 频段理论带宽有限且干扰多，微波炉、蓝牙、邻居 AP 都挤在这段。把两端都切到 5G Wi-Fi，或直接用网线连 PC，速度通常明显改善；传大文件时也避免同时跑下载、视频通话。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "传输到一半中断是怎么回事？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "优先怀疑休眠，Windows 的「电源和睡眠」、手机的息屏策略都可能让网卡进入省电状态。传大文件时把屏幕常亮、电源计划设为高性能能减少这类问题。"
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://macin.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "tools / software",
+      "item": "https://macin.top/categories/tools/software/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "局域网传输神器 LocalSend",
+      "item": "https://macin.top/posts/1bebf421/"
+    }
+  ]
+}
+</script>
+</head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/astronaut.webp);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/covers/1bebf421.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">极客的赛博空间 | AI、工具、资源、技术</span></a><a class="nav-page-title" href="/"><span class="site-name">局域网传输神器 LocalSend</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">局域网传输神器 LocalSend</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-10T00:45:42.000Z" title="更新于 2026-12-10 08:45:42">2026-12-10</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/tools/">tools</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/tools/software/">software</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2.4k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>7分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span><span class="post-meta-separator">|</span><span class="post-meta-commentcount"><i class="far fa-comments fa-fw post-meta-icon"></i><span class="post-meta-label">评论数:</span><a href="/posts/1bebf421/#post-comment" aria-label="评论数"><span id="twikoo-count"><i class="fa-solid fa-spinner fa-spin"></i></span></a></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;本文已发布&quot;,&quot;messageNext&quot;:&quot;天，部分软件/网盘链接可能失效，请以最新评论或作者更新为准。&quot;,&quot;postUpdate&quot;:&quot;2026-12-10 08:45:42&quot;}" hidden></div><p>这个软件大家有没有用过？LocalSend，一款开源的局域网传输软件。</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/1.webp" alt="局域网传输神器 LocalSend 配图 1" width="900" height="600" loading="lazy" decoding="async"></p>
+<p>这款软件是可以跨平台，去中心化的文件传输软件。</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/2.webp" alt="局域网传输神器 LocalSend 配图 2" width="924" height="656" loading="lazy" decoding="async"></p>
+<p>我们先来看一下它的下载网址：<code>https://localsend.org/</code></p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/3.webp" alt="局域网传输神器 LocalSend 配图 3" width="640" height="474" loading="lazy" decoding="async"></p>
+<p>我们再来看一下下载专区</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/4.webp" alt="局域网传输神器 LocalSend 配图 4" width="243" height="540" loading="lazy" decoding="async"></p>
+<p>这里对应很多版本，windows版，Macos版，Linx版，Android版，ios版</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/5.webp" alt="局域网传输神器 LocalSend 配图 5" width="482" height="1062" loading="lazy" decoding="async"></p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/6.webp" alt="局域网传输神器 LocalSend 配图 6" width="1080" height="499" loading="lazy" decoding="async"></p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/7.webp" alt="局域网传输神器 LocalSend 配图 7" width="1080" height="373" loading="lazy" decoding="async"></p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/8.webp" alt="局域网传输神器 LocalSend 配图 8" width="1080" height="234" loading="lazy" decoding="async"></p>
+<p>对于苹果系统，可以直接在App Store应用商店下载，Android版本我们可以在官网下载Apk安装包直接安装到手机上，Linux用户可以直接在线安装。安装相对来说还是比较简单的。</p>
+<p>下面我们先看一下Windows下的使用界面。</p>
+<p>下面是打开后的界面，左边有“接收”、“发送”、“设置”。在“发送”这里，我们可以看到“选择”，这里我们可以选择“文件”、“文件夹”、“文本”、“剪贴板”。下面是“附近的设备”，如果有在网的设备，底下都会显示出来。</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/9.webp" alt="局域网传输神器 LocalSend 配图 9" width="886" height="593" loading="lazy" decoding="async"></p>
+<p>在“附近的设备”这里有个设置，我们可以给单个接受者，可以给多个接受者，也可以通过链接分享。</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/10.webp" alt="局域网传输神器 LocalSend 配图 10" width="886" height="593" loading="lazy" decoding="async"></p>
+<p>在设置里面我们可以根据自己的需求进行一些设置。</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/1.webp" alt="局域网传输神器 LocalSend 配图 11" width="900" height="600" loading="lazy" decoding="async"></p>
+<p>下面我们看一下它在pc上的一个文件传输过程。</p>
+<p>首先所有设备要保证都在一个局域网内，如果是在WIFI的情况下，要保证移动设备都在一个WIFI下，如果是移动设备给pc传输文件要求都在WIFI路由器下。</p>
+<p>我们先双击打开localsend</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/11.webp" alt="局域网传输神器 LocalSend 配图 12" width="926" height="688" loading="lazy" decoding="async"></p>
+<h2 id="发送文件"><a href="#发送文件" class="headerlink" title="发送文件"></a>发送文件</h2><p>点击发送—选择文件—选择附近的设备</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/2.webp" alt="局域网传输神器 LocalSend 配图 13" width="924" height="656" loading="lazy" decoding="async"></p>
+<h2 id="接收文件"><a href="#接收文件" class="headerlink" title="接收文件"></a>接收文件</h2><p>点击到接收，如果有文件过来这里就会有提示</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/3.webp" alt="局域网传输神器 LocalSend 配图 14" width="640" height="474" loading="lazy" decoding="async"></p>
+<p>我们在看在手机上的一个操作过程，这个过程和pc基本一致。</p>
+<h2 id="发送过程"><a href="#发送过程" class="headerlink" title="发送过程"></a>发送过程</h2><p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/4.webp" alt="局域网传输神器 LocalSend 配图 15" width="243" height="540" loading="lazy" decoding="async"></p>
+<h2 id="接收过程"><a href="#接收过程" class="headerlink" title="接收过程"></a>接收过程</h2><p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/5.webp" alt="局域网传输神器 LocalSend 配图 16" width="482" height="1062" loading="lazy" decoding="async"></p>
+<p>以上就是对LocalSend的一个简单的介绍。上面在贴几张图，是它的一个传输速度的图片。首先说明一下，我用的是一个WIFI5的路由器2.4G，性能相对差一些。</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/12.webp" alt="局域网传输神器 LocalSend 配图 17" width="1080" height="613" loading="lazy" decoding="async"></p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/localsend/13.webp" alt="局域网传输神器 LocalSend 配图 18" width="1080" height="474" loading="lazy" decoding="async"></p>
+<p>有兴趣的家人们可以去LocalSend官网下载使用一下。个人感觉比使用微信、钉钉等软件传输文件方便，快速。</p>
+<p>下载地址：<a target="_blank" rel="noopener external nofollow noreferrer" href="https://localsend.org/download">https://localsend.org/download</a></p>
+<h2 id="传输原理与网络前提"><a href="#传输原理与网络前提" class="headerlink" title="传输原理与网络前提"></a>传输原理与网络前提</h2><p>LocalSend 走的是纯局域网直连，不经过任何中继服务器，这也是它被称为「去中心化」的原因。设备之间通过 HTTPS 加密通信，每台设备在本地生成自签名证书，首次配对时接收端会弹窗要求确认，确认后才会建立信任关系。所以同一个网络里出现陌生设备时，不要随手点「接受」。</p>
+<p>前提是双方处于同一网段且能互相访问。家用场景下连同一个路由器即可；如果路由器开启了「AP 隔离」（也称客户端隔离、无线隔离），设备之间会被防火墙挡住，表现为列表里看不到对方，或者点击后一直连不上。公司网络、酒店 Wi-Fi、校园网通常也做了类似隔离，这种情况要么关掉隔离功能，要么改用手机热点组一个临时局域网。</p>
+<p>另一个常见干扰是系统防火墙。Windows 首次运行时若在弹窗里选了「公用网络」，入站规则会被收紧，接收端就收不到请求。此时到「Windows 安全中心 → 防火墙和网络保护 → 允许应用通过防火墙」里，确认 LocalSend 在专用和公用两栏都被勾选。</p>
+<h2 id="设置项与多设备发送"><a href="#设置项与多设备发送" class="headerlink" title="设置项与多设备发送"></a>设置项与多设备发送</h2><p>设置里有几项值得动手改：</p>
+<ul>
+<li><strong>设备名</strong>：默认取主机名，同网段设备重名时容易认错，建议改成能一眼分辨的名字。</li>
+<li><strong>保存目录</strong>：接收到的文件默认落在系统下载目录，可以改成专门的数据盘路径，避免和日常下载混在一起。</li>
+<li><strong>快速保存</strong>：开启后接收文件不再逐次确认，适合自己两台设备之间互传；在公共或办公网络里建议关闭，防止被陌生设备塞文件。</li>
+<li><strong>加密与 HTTPS</strong>：默认开启，不建议关掉。关掉后虽然连接更「顺」，但同网段任何人都能抓包看到内容。</li>
+</ul>
+<p>发送侧除了「附近的设备」，还支持通过链接分享。这种方式适合对方不在同一网段、但能访问到你所在网络的情况，本质是生成一个指向本机服务的地址。要注意的是，链接只在发送端保持运行、且对方网络能路由到你这台机器时才有效，跨公网一般不通。</p>
+<p>给多台设备群发时，在设备列表里逐个勾选即可，接收端会各自弹出确认。文件较大时建议一次只发一两个目标，并发过多会摊薄带宽，尤其在 2.4G 频段上更明显。</p>
+<h2 id="速度影响因素与替代方案"><a href="#速度影响因素与替代方案" class="headerlink" title="速度影响因素与替代方案"></a>速度影响因素与替代方案</h2><p>原文给出的速度截图基于 Wi-Fi 5 路由器的 2.4G 频段，这个组合本身就是瓶颈所在。影响速度的主要有几点：2.4G 频段理论带宽有限且干扰多（微波炉、蓝牙、邻居 AP 都挤在这段）；设备与路由器之间的信号强度和距离；以及双方是否都支持 5G 频段。把两端都切到 5G Wi-Fi，或直接用网线连 PC，速度通常会有明显改善。传输大文件时也尽量避免同时跑下载、视频通话这类占带宽的任务。</p>
+<p>和常见工具对比：</p>
+<ul>
+<li><strong>微信 &#x2F; QQ &#x2F; 钉钉</strong>：走公网服务器中转，文件要过一遍云端，大文件有大小限制，且受上传带宽制约。优点是跨网络、有聊天记录可查；缺点是慢、有隐私顾虑。</li>
+<li><strong>U 盘 &#x2F; 移动硬盘</strong>：不依赖网络，速度快，但要插拔、要带在身上，跨手机和 PC 还得备转接头。</li>
+<li><strong>SMB &#x2F; NFS 共享</strong>：适合长期挂载的固定设备，配置一次后像本地磁盘一样用，但手机端访问体验一般，且需要账号权限管理。</li>
+<li><strong>LocalSend</strong>：胜在零配置、跨平台、点对点直传，适合临时、一次性、不想留痕的传输。短板是必须同网段，跨网络就无能为力。</li>
+</ul>
+<p>选择上可以这么判断：同一 Wi-Fi 下临时传几个文件，LocalSend 最省事；需要长期互访和目录挂载，用系统自带的共享协议；跨公网传，还是得靠网盘或即时通讯工具。</p>
+<h2 id="常见报错与排查方向"><a href="#常见报错与排查方向" class="headerlink" title="常见报错与排查方向"></a>常见报错与排查方向</h2><p>设备互相看不到，先确认是否同网段（对比两边的 IP 和子网掩码），再查 AP 隔离和防火墙入站规则。</p>
+<p>能看到设备但点击后一直转圈，多半是端口被拦。LocalSend 默认监听固定端口，路由器或安全软件若做了端口过滤会卡在这一步，检查一下本机安全软件的联网权限。</p>
+<p>接收端弹出证书确认后仍然失败，通常是发送端中途切了网络（比如手机从 Wi-Fi 掉到蜂窝），连接自然中断，重发即可。</p>
+<p>传输到一半中断，优先怀疑休眠。Windows 的「电源和睡眠」、手机的息屏策略都可能让网卡进入省电状态，传大文件时把屏幕常亮、电源计划设为高性能能减少这类问题。</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><p><strong>LocalSend 必须连同一个路由器吗？</strong></p>
+<p>是的，LocalSend 走纯局域网直连，不经过中继服务器，双方必须处于同一网段且能互相访问。家用场景连同一个路由器即可，跨公网一般不通。</p>
+<p><strong>设备列表里看不到对方怎么办？</strong></p>
+<p>先确认是否同网段，对比两边 IP 和子网掩码，再查路由器是否开了 AP 隔离（客户端隔离、无线隔离）。公司网络、酒店 Wi-Fi、校园网通常也做了类似隔离，可关掉隔离功能或改用手机热点组临时局域网。</p>
+<p><strong>Windows 接收不到请求怎么排查？</strong></p>
+<p>多半是首次运行时在弹窗里选了「公用网络」，入站规则被收紧。到「Windows 安全中心 → 防火墙和网络保护 → 允许应用通过防火墙」里，确认 LocalSend 在专用和公用两栏都被勾选。</p>
+<p><strong>快速保存要不要打开？</strong></p>
+<p>自己两台设备之间互传可以开，接收文件不再逐次确认。在公共或办公网络里建议关闭，防止被陌生设备塞文件。</p>
+<p><strong>传输速度慢是什么原因？</strong></p>
+<p>2.4G 频段理论带宽有限且干扰多，微波炉、蓝牙、邻居 AP 都挤在这段。把两端都切到 5G Wi-Fi，或直接用网线连 PC，速度通常明显改善；传大文件时也避免同时跑下载、视频通话。</p>
+<p><strong>传输到一半中断是怎么回事？</strong></p>
+<p>优先怀疑休眠，Windows 的「电源和睡眠」、手机的息屏策略都可能让网卡进入省电状态。传大文件时把屏幕常亮、电源计划设为高性能能减少这类问题。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://macin.top">Geek</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://macin.top/posts/1bebf421/">https://macin.top/posts/1bebf421/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="external nofollow noreferrer" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://macin.top" target="_blank">极客的赛博空间 | AI、工具、资源、技术</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%BC%80%E6%BA%90/">开源</a></div><div class="post-share"><div class="addtoany"><div class="a2a_kit a2a_kit_size_32 a2a_default_style"><a class="a2a_button_facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook"></a><a class="a2a_button_x" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="x"></a><a class="a2a_button_wechat" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="wechat"></a><a class="a2a_button_sina_weibo" href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F&amp;title=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP" target="_blank" rel="noopener nofollow" aria-label="sina_weibo"></a><a class="a2a_button_facebook_messenger" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook_messenger"></a><a class="a2a_button_email" href="mailto:?subject=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP&amp;body=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="email"></a><a class="a2a_button_copy_link" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="copy_link"></a><a class="a2a_dd" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="More sharing options"></a></div></div><script>(function () {
+  var loaded = false;
+  function loadA2A() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://static.addtoany.com/menu/page.js';
+    document.head.appendChild(s);
+  }
+  ['scroll', 'touchstart'].forEach(function (e) {
+    window.addEventListener(e, loadA2A, { once: true, passive: true });
+  });
+})();</script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/880d9ef/" title="BT 种子磁力下载器"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/880d9ef.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">BT 种子磁力下载器</div></div><div class="info-2"><div class="info-item-1">BT 种子磁力下载器合集：IDM、BitComet、Motrix、qBittorrent 等多款主流下载工具解析，支持磁力链接、DHT 网络、边下边看，找到最适合你的下载方案。</div></div></div></a><a class="pagination-related" href="/posts/f12fa154/" title="格式工厂，音频、视频、图片和文档的格式转换：格式转换利器"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/f12fa154.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">格式工厂，音频、视频、图片和文档的格式转换：格式转换利器</div></div><div class="info-2"><div class="info-item-1">本文介绍安卓手机版格式工厂，一款支持音频、视频、图片和文档格式转换的老牌工具。文章说明其免费批量转换、14种目标格式、可自定义分辨率码率帧率等功能，并附夸克、百度、迅雷下载链接，帮你在手机上完成格式转换。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/13474bf4/" title="Tabularis 是一个开源桌面 SQL 工作区"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/13474bf4.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-07</div><div class="info-item-2">Tabularis 是一个开源桌面 SQL 工作区</div></div><div class="info-2"><div class="info-item-1">Tabularis 是一个开源桌面 SQL 工作区，支持 PostgreSQL、MySQL/MariaDB、SQLite 以及 15 种以上的数据库（如 DuckDB、ClickHouse、Redis、Firestore）。</div></div></div></a><a class="pagination-related" href="/posts/ffa47454/" title="[DSH] (dsh)：DeepSeek AI 开源的插件化 AI 代理开发平台部署教程"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/ffa47454.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-08-29</div><div class="info-item-2">[DSH] (dsh)：DeepSeek AI 开源的插件化 AI 代理开发平台部署教程</div></div><div class="info-2"><div class="info-item-1">这份详细的部署教程将指引您安装和运行 DeepSeek Harness (dsh)——一个由 DeepSeek AI 开发的、开源且高度可扩展的 AI 代理开发平台。</div></div></div></a><a class="pagination-related" href="/posts/40046f5d/" title="handdraw-story-video：手绘插图转动画视频"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/40046f5d.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-08-17</div><div class="info-item-2">handdraw-story-video：手绘插图转动画视频</div></div><div class="info-2"><div class="info-item-1">handdraw-story-video 将手绘故事插图转化为 35-45 秒动画视频：逐行显示画面与渐变色彩效果，默认 40 秒 720×960 30fps 竖屏格式，适合短视频创作。</div></div></div></a><a class="pagination-related" href="/posts/2b43e6a0/" title="异地一起刷剧：SyncTV 开源免费，支持 Alist&#x2F;B 站&#x2F;Emby"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/2b43e6a0.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-09-11</div><div class="info-item-2">异地一起刷剧：SyncTV 开源免费，支持 Alist&#x2F;B 站&#x2F;Emby</div></div><div class="info-2"><div class="info-item-1">SyncTV 免费开源同步观影神器：支持 Alist、Bilibili、Emby，Docker 一键部署到服务器或 NAS，和远方小伙伴远程一起刷剧看直播实时唠嗑。</div></div></div></a><a class="pagination-related" href="/posts/9b2d869d/" title="Magnitude 是一个开源推理服务器，它能自动识别你的硬件配置"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/9b2d869d.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-03</div><div class="info-item-2">Magnitude 是一个开源推理服务器，它能自动识别你的硬件配置</div></div><div class="info-2"><div class="info-item-1">Magnitude 是专为编程 Agent 设计的开源推理服务器，能自动识别硬件、推荐并调优本地模型。教程说明 macOS、Linux 与 WSL 的环境要求、内存配置，并演示如何把本地模型接入 Codex、Cline、OpenCode 等 Agent。</div></div></div></a><a class="pagination-related" href="/posts/7910a6a/" title="novel-to-game：小说自动转网页游戏"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/7910a6a.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-08-17</div><div class="info-item-2">novel-to-game：小说自动转网页游戏</div></div><div class="info-2"><div class="info-item-1">novel-to-game 把小说自动改成网页游戏：分析世界观、角色关系与关键情节决定游戏类型，直接产出可运行代码，小说 IP 互动化神器。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Geek</div><div class="author-info-description">分享 AI 应用、Web3 趋势、VPS 搭建、计算机软硬件及网络技术教程，提供高质量的技术干货。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><a id="card-info-btn" href="/atom.xml"><i class="fa-solid fa-rss"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://t.me/geekchatroom" rel="external nofollow noreferrer" target="_blank" title="Telegram"><i class="fa-brands fa-telegram" style="color: #0088cc;"></i></a><a class="social-icon" href="https://www.facebook.com/Geek-Page-104853555514498" rel="external nofollow noreferrer" target="_blank" title="Facebook"><i class="fa-brands fa-facebook" style="color: #1877F2;"></i></a><a class="social-icon" href="https://www.instagram.com/geek_ig" rel="external nofollow noreferrer" target="_blank" title="Instagram"><i class="fa-brands fa-instagram" style="color: #E4405F;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">联系方式：alpineba@gmail.com</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%91%E9%80%81%E6%96%87%E4%BB%B6"><span class="toc-number">1.</span> <span class="toc-text">发送文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A5%E6%94%B6%E6%96%87%E4%BB%B6"><span class="toc-number">2.</span> <span class="toc-text">接收文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%91%E9%80%81%E8%BF%87%E7%A8%8B"><span class="toc-number">3.</span> <span class="toc-text">发送过程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A5%E6%94%B6%E8%BF%87%E7%A8%8B"><span class="toc-number">4.</span> <span class="toc-text">接收过程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%A0%E8%BE%93%E5%8E%9F%E7%90%86%E4%B8%8E%E7%BD%91%E7%BB%9C%E5%89%8D%E6%8F%90"><span class="toc-number">5.</span> <span class="toc-text">传输原理与网络前提</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%BE%E7%BD%AE%E9%A1%B9%E4%B8%8E%E5%A4%9A%E8%AE%BE%E5%A4%87%E5%8F%91%E9%80%81"><span class="toc-number">6.</span> <span class="toc-text">设置项与多设备发送</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%9F%E5%BA%A6%E5%BD%B1%E5%93%8D%E5%9B%A0%E7%B4%A0%E4%B8%8E%E6%9B%BF%E4%BB%A3%E6%96%B9%E6%A1%88"><span class="toc-number">7.</span> <span class="toc-text">速度影响因素与替代方案</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E6%8A%A5%E9%94%99%E4%B8%8E%E6%8E%92%E6%9F%A5%E6%96%B9%E5%90%91"><span class="toc-number">8.</span> <span class="toc-text">常见报错与排查方向</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">9.</span> <span class="toc-text">常见问题</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/e24b1291.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"/></a><div class="content"><a class="title" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款">德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款</a><time datetime="2026-12-08T23:32:09.000Z" title="发表于 2026-12-09 07:32:09">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/016a1f64.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"/></a><div class="content"><a class="title" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操">Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操</a><time datetime="2026-12-08T23:30:36.000Z" title="发表于 2026-12-09 07:30:36">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/109752f5.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"/></a><div class="content"><a class="title" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比">用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比</a><time datetime="2026-12-08T23:30:19.000Z" title="发表于 2026-12-09 07:30:19">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/927e6804.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"/></a><div class="content"><a class="title" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手">zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手</a><time datetime="2026-12-08T00:42:13.000Z" title="发表于 2026-12-08 08:42:13">2026-12-08</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/88679ac0.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"/></a><div class="content"><a class="title" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用">阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用</a><time datetime="2026-12-08T00:41:39.000Z" title="发表于 2026-12-08 08:41:39">2026-12-08</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=19ac06ea"></script><script src="/js/main.js?v=0aaeb0d0"></script><script defer src="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.umd.js?v=6.1.14"></script><script src="/pluginsSrc/instant.page/instantpage.js?v=5.2.0" type="module"></script><script src="/pluginsSrc/vanilla-lazyload/dist/lazyload.iife.min.js?v=19.1.3"></script><script src="/pluginsSrc/node-snackbar/dist/snackbar.min.js?v=0.1.16"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://comments.macin.top',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://comments.macin.top',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !false) {
+    // 自己实现评论区懒加载。
+    // twikoo.all.min.js 有 209KB，评论区却在页面最底部，绝大多数读者
+    // 根本滚不到——首屏就拉这 209KB 纯属浪费带宽，在国内网络下能拖慢
+    // 好几秒。主题自带的 btf.loadComment 在这里不可用：它用
+    // IntersectionObserver 观察 #twikoo-wrap，回调始终不来，评论区
+    // 永远空白（_config.butterfly.yml 里那句注释就是这事的记录）。
+    //
+    // 这里 IO + scroll 双保险：IO 负责正常情况，scroll 兜底（有些环境
+    // IO 不触发），再加一次立即检查（短文章评论区可能一开始就在视口内）。
+    const wrap = document.getElementById('twikoo-wrap')
+    if (!wrap) { loadTwikoo(); return }
+
+    let fired = false
+    const io = 'IntersectionObserver' in window
+      ? new IntersectionObserver(entries => {
+          if (entries.some(e => e.isIntersecting)) fire()
+        }, { rootMargin: '900px 0px' })
+      : null
+
+    function cleanup() {
+      if (io) io.disconnect()
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+    function fire() {
+      if (fired) return
+      fired = true
+      cleanup()
+      loadTwikoo()
+    }
+    function check() {
+      // 提前 900px 预加载，读者滚到时基本已经就绪
+      if (wrap.getBoundingClientRect().top < window.innerHeight + 900) fire()
+    }
+
+    if (io) io.observe(wrap)
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check, { passive: true })
+    check()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><script>window.newestComments = {
+  changeContent: content => {
+    if (content === '') return content
+
+    content = content.replace(/<img.*?src="(.*?)"?[^\>]+>/ig, '[图片]') // replace image link
+    content = content.replace(/<a[^>]+?href=["']?([^"']+)["']?[^>]*>([^<]+)<\/a>/gi, '[链接]') // replace url
+    content = content.replace(/<pre><code>.*?<\/pre>/gi, '[代码]') // replace code
+    content = content.replace(/<code>.*?<\/code>/gi, '[代码]') // replace code
+    content = content.replace(/<[^>]+>/g, "") // remove html tag
+
+    if (content.length > 150) {
+      content = content.substring(0, 150) + '...'
+    }
+    return content
+  },
+
+  generateHtml: (array, ele) => {
+    let result = ''
+
+    if (array.length) {
+      for (let i = 0; i < array.length; i++) {
+        result += '<div class="aside-list-item">'
+
+        if (true && array[i].avatar) {
+          const imgAttr = 'data-lazy-src'
+          const lazyloadNative = ''
+          result += `<a href="${array[i].url}" class="thumbnail"><img ${imgAttr}="${array[i].avatar}" alt="${array[i].nick}" ${lazyloadNative}></a>`
+        }
+
+        result += `<div class="content">
+        <a class="comment" href="${array[i].url}" title="${array[i].content}">${array[i].content}</a>
+        <div class="name"><span>${array[i].nick} / </span><time datetime="${array[i].date}">${btf.diffDate(array[i].date, true)}</time></div>
+        </div></div>`
+      }
+    } else {
+      result += '暂无评论'
+    }
+
+    ele.innerHTML = result
+    window.lazyLoadInstance && window.lazyLoadInstance.update()
+    window.pjax && window.pjax.refresh(ele)
+  },
+
+  newestCommentInit: (name, getComment) => {
+    const $dom = document.querySelector('#card-newest-comments .aside-list')
+    if ($dom) {
+      const data = btf.saveToLocal.get(name)
+      if (data) {
+        newestComments.generateHtml(JSON.parse(data), $dom)
+      } else {
+        getComment($dom)
+      }
+    }
+  },
+
+  run: (name, getComment) => {
+    newestComments.newestCommentInit(name, getComment)
+    btf.addGlobalFn('pjaxComplete', () => newestComments.newestCommentInit(name, getComment), name)
+  }
+}</script><script>// 侧边栏最新评论：卡片进入视口才拉 twikoo（省掉首页 209KB 首屏流量）
+const startNewest = () => {
+  const keyName = 'twikoo-newest-comments'
+  const { changeContent, generateHtml, run } = window.newestComments
+
+  const getComment = ele => {
+    const runTwikoo = () => {
+      twikoo.getRecentComments({
+        envId: 'https://comments.macin.top',
+        region: '',
+        pageSize: 3,
+        includeReply: true
+      }).then(res => {
+        const twikooArray = res.map(e => {
+          return {
+            'content': changeContent(e.comment),
+            'avatar': e.avatar,
+            'nick': e.nick,
+            'url': e.url + '#' + e.id,
+            'date': new Date(e.created).toISOString()
+          }
+        })
+
+        btf.saveToLocal.set(keyName, JSON.stringify(twikooArray), 10/(60*24))
+        generateHtml(twikooArray, ele)
+      }).catch(err => {
+        console.error(err)
+        ele.textContent= "无法获取评论，请确认相关配置是否正确"
+      })
+    }
+
+    if (typeof twikoo === 'object') {
+      runTwikoo()
+    } else {
+      btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(runTwikoo)
+    }
+  }
+
+  run(keyName, getComment)
+}
+
+const _card = document.getElementById('card-newest-comments')
+if (_card && 'IntersectionObserver' in window) {
+  const _io = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)) { _io.disconnect(); startNewest() }
+  }, { rootMargin: '300px' })
+  _io.observe(_card)
+} else {
+  window.addEventListener('load', startNewest, { once: true })
+}</script><script defer src="/js/redirecturl.js?v=3388538c"></script><script defer src="/js/read-experience.js?v=5d206064"></script><script>
+  (function () {
+    var fired = false;
+    var load = function () {
+      if (fired) return;
+      fired = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7304614629052385';
+      document.head.appendChild(s);
+    };
+    ['scroll', 'click', 'touchstart'].forEach(function (e) {
+      window.addEventListener(e, load, { once: true, passive: true });
+    });
+    setTimeout(load, 7000);
+  })();
+</script>
+<script src="/pluginsSrc/pjax/pjax.min.js?v=0.2.8" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([data-fancybox]):not([href="/music/"]):not([href="/no-pjax/"])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || ''
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
+    }
+  })
+})</script><script async data-pjax src="/js/busuanzi-self.js?v=f085b1d0"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script defer src="/js/search/local-search.js?v=80cde620"></script></div></div><script async>window.onload=function(){var a=document.createElement('script'),b=document.getElementsByTagName('script')[0];a.type='text/javascript',a.async=!0,a.src='/sw-register.js?v='+Date.now(),b.parentNode.insertBefore(a,b)};</script></body></html>

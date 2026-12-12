@@ -1,0 +1,731 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>自用 crx for chromium 分享：移动办公套件，随时可用 | 极客的赛博空间 | AI、工具、资源、技术</title><meta name="author" content="Geek"><meta name="copyright" content="Geek"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="自用 Chromium 扩展（crx）分享：Noptcha 自动验证码、Auto Refresh Plus 页面监控、Word 转 PDF、Bark 推送等实用插件合集。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="自用 crx for chromium 分享：移动办公套件，随时可用">
+<meta property="og:url" content="https://macin.top/posts/bba2b69c/">
+<meta property="og:site_name" content="极客的赛博空间 | AI、工具、资源、技术">
+<meta property="og:description" content="自用 Chromium 扩展（crx）分享：Noptcha 自动验证码、Auto Refresh Plus 页面监控、Word 转 PDF、Bark 推送等实用插件合集。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://macin.top/img/covers/bba2b69c.webp">
+<meta property="article:published_time" content="2023-07-27T03:25:11.000Z">
+<meta property="article:modified_time" content="2026-12-04T04:00:00.000Z">
+<meta property="article:author" content="Geek">
+<meta property="article:tag" content="办公">
+<meta property="article:tag" content="浏览器">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://macin.top/img/covers/bba2b69c.webp"><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "自用 crx for chromium 分享：移动办公套件，随时可用",
+  "url": "https://macin.top/posts/bba2b69c/",
+  "image": "https://macin.top/img/covers/bba2b69c.webp",
+  "datePublished": "2023-07-27T03:25:11.000Z",
+  "dateModified": "2026-12-04T04:00:00.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Geek",
+      "url": "https://macin.top"
+    }
+  ],
+  "description": "自用 Chromium 扩展（crx）分享：Noptcha 自动验证码、Auto Refresh Plus 页面监控、Word 转 PDF、Bark 推送等实用插件合集。",
+  "inLanguage": "zh-CN",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://macin.top/posts/bba2b69c/"
+  },
+  "isPartOf": {
+    "@type": "Blog",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://macin.top/img/avatar.png"
+    }
+  },
+  "wordCount": 3676,
+  "timeRequired": "PT9M",
+  "keywords": "办公,浏览器",
+  "articleSection": "software"
+}
+</script><link rel="shortcut icon" href="/img/ast.webp"><link rel="canonical" href="https://macin.top/posts/bba2b69c/"><link rel="preload" as="image" href="/img/covers/bba2b69c.webp" fetchpriority="high"/><link rel="stylesheet" href="/css/index.css?v=c12dae1f"><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1"></noscript><link rel="stylesheet" href="/pluginsSrc/node-snackbar/dist/snackbar.min.css?v=0.1.16" media="print" onload="this.media='all'"><link rel="stylesheet" href="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.css?v=6.1.14" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.json","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":10},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":false,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: '/pluginsSrc/@egjs/infinitegrid/dist/infinitegrid.min.js?v=4.13.0',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: true,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '自用 crx for chromium 分享：移动办公套件，随时可用',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="preload" as="image" href="/img/astronaut.webp" fetchpriority="high"><link rel="stylesheet" href="/css/hebing.css?v=cb851be8"><script defer fetchpriority="low" data-domain="macin.top" src="https://pl.2020620.xyz/js/script.tagged-events.outbound-links.js"></script><script defer src="/js/affiliate-track.js?v=17f9574f"></script><script defer src="/js/google-funding-choices.js?v=07bc93c5"></script><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><link rel="dns-prefetch" href="https://comments.macin.top"><link rel="preconnect" href="https://comments.macin.top" crossorigin><script>
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://fundingchoicesmessages.google.com/i/pub-7304614629052385?ers=1';
+      document.head.appendChild(s);
+    };
+    // 首次交互立刻加载；否则 6 秒后再拉（不参与首屏，也不拖慢 load）
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 6000);
+  })();
+</script>
+<script>
+  (function() {
+    function signalGooglefcPresent() {
+      if (!window.frames['googlefcPresent']) {
+        if (document.body) {
+          const iframe = document.createElement('iframe');
+          iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px; display: none;';
+          iframe.name = 'googlefcPresent';
+          document.body.appendChild(iframe);
+        } else {
+          setTimeout(signalGooglefcPresent, 0);
+        }
+      }
+    }
+    signalGooglefcPresent();
+  })();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HVDT2NRNTQ');
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-HVDT2NRNTQ';
+      document.head.appendChild(s);
+    };
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 5000);
+  })();
+</script>
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/atom+xml">
+<link rel="alternate" href="/rss2.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/rss+xml">
+<meta name="keywords" content="办公,浏览器">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "正文给出的下载链接是 https",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "//wwm.lanzouw.com/b0ea8kk6j 。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "下载需要输入什么密码？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "访问密码是 82fu，在打开链接后输入即可。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "列表里有 Noptcha",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "ReCAPTCHA & hCAPTCHA Solver，用途是机器人自动验证通过。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "列表里有网页自动刷新的扩展吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "有 Auto-Refresh-Plus—Page-Monitor.crx，从文件名看用于页面自动刷新和监控。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "想装脚本管理或 Cookie 编辑工具该选哪个？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "脚本管理选 Tampermonkey.crx，Cookie 编辑选 EditThisCookie.crx。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "列表里有没有截图和图片格式转换的扩展？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "截图用「捕捉网页截图—FireShot的.crx」，图片转 JPG/PNG/WebP 用「图片另存为JPG-PNG-WebP.crx」。"
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://macin.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "tools / software",
+      "item": "https://macin.top/categories/tools/software/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "自用 crx for chromium 分享：移动办公套件，随时可用",
+      "item": "https://macin.top/posts/bba2b69c/"
+    }
+  ]
+}
+</script>
+</head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/astronaut.webp);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/covers/bba2b69c.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">极客的赛博空间 | AI、工具、资源、技术</span></a><a class="nav-page-title" href="/"><span class="site-name">自用 crx for chromium 分享：移动办公套件，随时可用</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">自用 crx for chromium 分享：移动办公套件，随时可用</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-04T04:00:00.000Z" title="更新于 2026-12-04 12:00:00">2026-12-04</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/tools/">tools</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/tools/software/">software</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2.6k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>7分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span><span class="post-meta-separator">|</span><span class="post-meta-commentcount"><i class="far fa-comments fa-fw post-meta-icon"></i><span class="post-meta-label">评论数:</span><a href="/posts/bba2b69c/#post-comment" aria-label="评论数"><span id="twikoo-count"><i class="fa-solid fa-spinner fa-spin"></i></span></a></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;本文已发布&quot;,&quot;messageNext&quot;:&quot;天，部分软件/网盘链接可能失效，请以最新评论或作者更新为准。&quot;,&quot;postUpdate&quot;:&quot;2026-12-04 12:00:00&quot;}" hidden></div><ol>
+<li>Noptcha: ReCAPTCHA &amp; hCAPTCHA Solver 机器人自动验证通过</li>
+<li>Auto-Refresh-Plus—Page-Monitor.crx</li>
+<li>Bark.crx</li>
+<li>Convert-Word-to-PDF.crx</li>
+<li>CRX-Extractor-Downloader.crx</li>
+<li>EditThisCookie.crx</li>
+<li>Google-Keep-Chrome-扩展程序.crx</li>
+<li>Google-翻译.crx</li>
+<li>Grammarly–Grammar-Checker-and-Writing-App.crx</li>
+<li>IDM-Integration-Module.crx</li>
+<li>IE-Tab.crx</li>
+<li>Tampermonkey.crx</li>
+<li>捕捉网页截图—FireShot的.crx</li>
+<li>图片另存为JPG-PNG-WebP.crx</li>
+</ol>
+<p>下载链接：<a target="_blank" rel="noopener external nofollow noreferrer" href="https://wwm.lanzouw.com/b0ea8kk6j">https://wwm.lanzouw.com/b0ea8kk6j</a><br>密码：82fu</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><p><strong>这些 crx 文件从哪个链接下载？</strong></p>
+<p>正文给出的下载链接是 <a target="_blank" rel="noopener external nofollow noreferrer" href="https://wwm.lanzouw.com/b0ea8kk6j">https://wwm.lanzouw.com/b0ea8kk6j</a> 。</p>
+<p><strong>下载需要输入什么密码？</strong></p>
+<p>访问密码是 82fu，在打开链接后输入即可。</p>
+<p><strong>有没有能自动通过验证码的扩展？</strong></p>
+<p>列表里有 Noptcha: ReCAPTCHA &amp; hCAPTCHA Solver，用途是机器人自动验证通过。</p>
+<p><strong>列表里有网页自动刷新的扩展吗？</strong></p>
+<p>有 Auto-Refresh-Plus—Page-Monitor.crx，从文件名看用于页面自动刷新和监控。</p>
+<p><strong>想装脚本管理或 Cookie 编辑工具该选哪个？</strong></p>
+<p>脚本管理选 Tampermonkey.crx，Cookie 编辑选 EditThisCookie.crx。</p>
+<p><strong>列表里有没有截图和图片格式转换的扩展？</strong></p>
+<p>截图用「捕捉网页截图—FireShot的.crx」，图片转 JPG&#x2F;PNG&#x2F;WebP 用「图片另存为JPG-PNG-WebP.crx」。</p>
+<h2 id="从-crx-文件到可用扩展：几种安装路径"><a href="#从-crx-文件到可用扩展：几种安装路径" class="headerlink" title="从 crx 文件到可用扩展：几种安装路径"></a>从 crx 文件到可用扩展：几种安装路径</h2><p>Chromium 系浏览器（Chrome、Edge、Brave 等）对 crx 的安装策略逐年在收紧，同一份文件在不同版本、不同渠道下表现可能不同，因此先弄清有哪几条路径更实际。</p>
+<ul>
+<li><strong>拖入扩展管理页</strong>：打开 <code>chrome://extensions</code>，先打开右上角的「开发者模式」开关，再把 crx 拖进页面。未开启开发者模式时拖入通常无反应或直接提示不允许。</li>
+<li><strong>先解压再加载</strong>：把 crx 当 zip 解压，在扩展管理页点击「加载已解压的扩展程序」，选择解压后的目录。这种方式绕过 crx 的签名校验流程，适合浏览器已禁止直接拖入的场景。注意这种方式加载的扩展在每次启动时可能出现「停用开发者模式扩展」的提示。</li>
+<li><strong>通过命令行参数临时放宽限制</strong>：启动时附加 <code>--enable-everything</code> 之类的开关并非正式做法，且会带来安全风险；如果只想验证扩展是否可用，更稳妥的做法仍是解压加载。</li>
+</ul>
+<p>无论走哪条路径，扩展目录里都必须有合法的 <code>manifest.json</code>，否则浏览器会报「清单文件缺失或不可读」。</p>
+<h2 id="解包-crx-与排查加载失败"><a href="#解包-crx-与排查加载失败" class="headerlink" title="解包 crx 与排查加载失败"></a>解包 crx 与排查加载失败</h2><p>crx 本质上是带自定义头部的 zip。文件开头有一段 crx 头（含魔数 <code>Cr24</code>、版本号和公钥&#x2F;签名长度），去掉头部后剩下的才是标准 zip 数据。查看或提取时可用的工具包括 CRX Extractor 类扩展、<code>crx3</code> 相关脚本，或直接用十六进制方式确认头部结构。</p>
+<p>常见的加载失败与原因：</p>
+<ul>
+<li><strong>「此扩展程序可能已损坏」</strong>：文件下载不完整，或浏览器版本与 crx 头部格式不匹配。重新下载通常能排除第一种情况。</li>
+<li><strong>「无法从该网站添加扩展程序」</strong>：浏览器只允许从官方商店安装时出现的拦截，与文件本身无关，解压加载可以绕开。</li>
+<li><strong>「清单文件缺失或不可读」</strong>：解压层级错了，<code>manifest.json</code> 不在所选目录的根层。</li>
+<li><strong>加载后立刻被停用</strong>：多为浏览器对非商店来源扩展的默认策略，需要手动在扩展详情里重新启用。</li>
+</ul>
+<p>文件名里带 <code>---</code> 或中文的部分只是作者命名习惯，不影响功能，但解压后建议把目录名改成纯 ASCII，避免某些脚本或路径处理出错。</p>
+<h2 id="移动办公场景下的组合与取舍"><a href="#移动办公场景下的组合与取舍" class="headerlink" title="移动办公场景下的组合与取舍"></a>移动办公场景下的组合与取舍</h2><p>这批扩展集中在「信息处理 + 页面控制 + 内容留存」三类，搭起来的典型用法是：</p>
+<ul>
+<li><strong>抓取与留存</strong>：FireShot 类截图扩展负责整页长截图，EditThisCookie 负责导出&#x2F;导入站点登录态，两者配合可以把一个需要登录的页面完整存档。</li>
+<li><strong>脚本与自动化</strong>：Tampermonkey 承载用户脚本，Auto-Refresh-Plus 负责定时刷新与页面变化监控，二者常一起用于盯页面更新。</li>
+<li><strong>内容转换</strong>：Word 转 PDF、图片转 JPG&#x2F;PNG&#x2F;WebP 属于离线可完成的小工具，依赖本地处理，不需要上传文件，适合处理不便外传的材料。</li>
+<li><strong>网络与兼容</strong>：IDM Integration Module 把下载任务交给本地下载器；IE Tab 用内嵌方式渲染依赖旧内核的页面，仅在确有需要时启用。</li>
+</ul>
+<p>几点注意：同类功能（如截图、Cookie 编辑）不要装多个，扩展之间争抢同一 API 容易出现行为异常；Tampermonkey 的用户脚本拥有页面级权限，来源不明的脚本风险很高；Bark、Google Keep、Google 翻译这类依赖在线服务的扩展，在受限网络下可能表现为「装了但无响应」，这通常是网络问题而非扩展损坏。</p>
+<h2 id="解包后目录结构与-manifest-校验要点"><a href="#解包后目录结构与-manifest-校验要点" class="headerlink" title="解包后目录结构与 manifest 校验要点"></a>解包后目录结构与 manifest 校验要点</h2><p>用「加载已解压的扩展程序」这条路时，最容易卡住的地方是目录层级。解压工具默认往往会在目标位置再套一层同名文件夹，于是 <code>manifest.json</code> 实际位于 <code>解压目录/外层名/manifest.json</code>，而扩展管理页选择的是 <code>解压目录</code>，浏览器遍历根层找不到清单文件，就报「清单文件缺失或不可读」。判断方法很直接：在资源管理器里打开所选目录，确认 <code>manifest.json</code> 与 <code>_locales</code>、图标等资源处于同一层级，而不是再多一级。</p>
+<p><code>manifest.json</code> 本身能否被接受，取决于两个字段是否与当前浏览器兼容：<code>manifest_version</code> 决定了浏览器按哪套规则解析，<code>version</code> 用于识别扩展版本。部分老扩展仍停留在旧清单版本上，浏览器可能仍允许加载但会给出提示，也可能直接拒绝，此时换用新版浏览器或新版扩展是唯一出路，改文件内容并不解决签名与兼容问题。另外，解压目录不要放在系统临时目录或同步盘目录下，前者可能被清理导致扩展失效，后者可能因文件被占用而读取异常。</p>
+<p>扩展目录的命名也值得顺手处理。中文名和连续连字符在命令行、脚本或某些构建流程里容易触发编码与转义问题，把解压后的文件夹改成纯 ASCII 短名（如 <code>fireshot</code>、<code>editthiscookie</code>）能省掉一类难以定位的故障，且不影响扩展本身的显示名称。</p>
+<h2 id="crx-头部结构与手动提取"><a href="#crx-头部结构与手动提取" class="headerlink" title="crx 头部结构与手动提取"></a>crx 头部结构与手动提取</h2><p>想绕过浏览器对 crx 的校验，核心是知道这个文件格式多出来的部分在哪。crx 文件以一个固定头部开头，头部内含魔数标识、格式版本号，以及公钥和签名的长度字段；头部之后的内容才是标准 zip 数据。因此「解包」有两种思路：一是用现成工具直接导出，二是把文件按 zip 处理——部分解压软件能容忍头部并直接列出内容，不能容忍时则需先截掉头部再解压。</p>
+<p>用十六进制查看器打开 crx，最前面几个字节即可确认是否为 crx 容器；若开头就是 <code>PK</code>，说明它其实是一个普通 zip，可以直接按压缩包处理。截取时要注意长度字段的字节序，头部的长度信息不是按人眼顺序直接读的，手工截取容易多切或少切，导致解压报「压缩包损坏」。对大多数使用者来说，用 CRX Extractor 这类专门工具或脚本提取，比手工算偏移更稳妥，也更能避免切坏文件。</p>
+<p>提取出的内容解压后就是标准的扩展目录，后续加载流程与上一节一致。需要提醒的是，重新打包或修改过的扩展会丢失原有签名，这也是为什么「解压加载」本质上是在走开发者加载路径，而不是安装一个已签名扩展。</p>
+<h2 id="非商店来源扩展的权限与启用状态"><a href="#非商店来源扩展的权限与启用状态" class="headerlink" title="非商店来源扩展的权限与启用状态"></a>非商店来源扩展的权限与启用状态</h2><p>以解压方式加载的扩展，浏览器会把它当作开发者模式下的临时扩展对待，这带来两个可预期的现象：启动时可能提示停用开发者模式扩展，扩展详情里也可能显示为已停用，需要手动重新打开。这是策略层面的默认行为，不是文件损坏，重新启用即可，但每次浏览器大版本更新后都可能重复出现。</p>
+<p>权限方面，安装前应看清扩展声明的权限范围，尤其是能读取和修改所有站点数据的权限，例如脚本管理器与 Cookie 编辑类工具通常需要较宽的站点访问权。这类扩展一旦加载，就具备在页面上下文中执行代码的能力，来源不明时风险与安装一个未知程序相当。相对稳妥的做法是：只用它处理确实需要的站点，用完在扩展详情里关掉「允许访问文件网址」等非必要开关，或直接停用。</p>
+<p>另一个常被忽略的点是扩展之间的冲突。多个扩展同时申请拦截网络请求、注入页面脚本或改写页面内容时，最终行为取决于加载顺序与各自的匹配规则，表现为某些站点上功能时好时坏。排查时先在扩展管理页逐个停用、二分定位，比反复重装更有效。</p>
+<h2 id="相关阅读"><a href="#相关阅读" class="headerlink" title="相关阅读"></a>相关阅读</h2><ul>
+<li><a href="/posts/b8735002/">chrome 开启拖入安装 .crx 扩展（非离线解压安装）</a></li>
+<li><a href="/posts/1601f0a/">chrome 和 edge 浏览器进阶设置：手把手教程，复制即用</a></li>
+<li><a href="/posts/d158f079/">拒绝臃肿：关闭这 7 个隐藏设置，彻底释放 Chrome &#x2F; Edge</a></li>
+<li><a href="/posts/4441dc79/">OpenBrowser：本地指纹浏览器，管理多个隔离的 Chromium 环境</a></li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://macin.top">Geek</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://macin.top/posts/bba2b69c/">https://macin.top/posts/bba2b69c/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="external nofollow noreferrer" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://macin.top" target="_blank">极客的赛博空间 | AI、工具、资源、技术</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%B5%8F%E8%A7%88%E5%99%A8/">浏览器</a><a class="post-meta__tags" href="/tags/%E5%8A%9E%E5%85%AC/">办公</a></div><div class="post-share"><div class="addtoany"><div class="a2a_kit a2a_kit_size_32 a2a_default_style"><a class="a2a_button_facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook"></a><a class="a2a_button_x" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="x"></a><a class="a2a_button_wechat" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="wechat"></a><a class="a2a_button_sina_weibo" href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F&amp;title=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP" target="_blank" rel="noopener nofollow" aria-label="sina_weibo"></a><a class="a2a_button_facebook_messenger" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook_messenger"></a><a class="a2a_button_email" href="mailto:?subject=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP&amp;body=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="email"></a><a class="a2a_button_copy_link" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="copy_link"></a><a class="a2a_dd" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="More sharing options"></a></div></div><script>(function () {
+  var loaded = false;
+  function loadA2A() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://static.addtoany.com/menu/page.js';
+    document.head.appendChild(s);
+  }
+  ['scroll', 'touchstart'].forEach(function (e) {
+    window.addEventListener(e, loadA2A, { once: true, passive: true });
+  });
+})();</script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/6bb3f535/" title="macos 常用终端命令：常用命令速查"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/6bb3f535.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">macos 常用终端命令：常用命令速查</div></div><div class="info-2"><div class="info-item-1">macOS 常用终端命令：恢复任何来源选项、查看打开关闭 SIP（csrutil）、终端操作大全，安装软件绕过限制必备。</div></div></div></a><a class="pagination-related" href="/posts/a0ec5967/" title="ios 越狱源推荐"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/a0ec5967.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">ios 越狱源推荐</div></div><div class="info-2"><div class="info-item-1">iOS 越狱源推荐收藏：unc0ver、Dopamine 越狱工具官网，越狱后先装 BigBoss 源三个基础依赖插件，附刷新与安装注意事项。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/9e37660d/" title="A3 转 A4 试卷拆分、打印机共享修复、搜狗输入法"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/9e37660d.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-12-06</div><div class="info-item-2">A3 转 A4 试卷拆分、打印机共享修复、搜狗输入法</div></div><div class="info-2"><div class="info-item-1">三款实用办公工具推荐：A3 试卷拆分 A4 工具让打印不再缩小字体、打印机共享错误修复工具、搜狗输入法智慧版，一次搞定打印与输入难题。</div></div></div></a><a class="pagination-related" href="/posts/c44c31f4/" title="excel 常用函数：移动办公套件，随时可用"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/c44c31f4.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-07-27</div><div class="info-item-2">excel 常用函数：移动办公套件，随时可用</div></div><div class="info-2"><div class="info-item-1">Excel 常用函数速查：VLOOKUP、LOOKUP、SUMIF、COUNTIF、TRIM、MID、ROUND 等高频函数用法示例，办公表格处理效率利器。</div></div></div></a><a class="pagination-related" href="/posts/619ba8a1/" title="电脑办公软件 打印机工具箱 v1.2.0.715 中文绿色便携版"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/619ba8a1.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-12-25</div><div class="info-item-2">电脑办公软件 打印机工具箱 v1.2.0.715 中文绿色便携版</div></div><div class="info-2"><div class="info-item-1">打印机工具箱 v1.2.0 中文绿色便携版：仅 700KB，一键扫描连接电脑的打印机并自动安装驱动，方便管理打印机，操作简单。</div></div></div></a><a class="pagination-related" href="/posts/f449356e/" title="「豆包工作」现教现学：从一份日文 PDF 到官网、视频、PPT"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/f449356e.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-08-25</div><div class="info-item-2">「豆包工作」现教现学：从一份日文 PDF 到官网、视频、PPT</div></div><div class="info-2"><div class="info-item-1">用一份日文产品 PDF 实测豆包工作：不到 10 分钟生成可询盘官网，3 分钟出日文版，再产出 12 条社交素材、15 秒宣传片、双语 PPT 和一个日语邮件润色 Skill。</div></div></div></a><a class="pagination-related" href="/posts/619815e6/" title="MultiPost-Extension：一键发布内容到多个社交媒体平台"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/619815e6.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-08-29</div><div class="info-item-2">MultiPost-Extension：一键发布内容到多个社交媒体平台</div></div><div class="info-2"><div class="info-item-1">这份详细的部署教程将指引您安装和使用 MultiPost-Extension——一个可以帮助您将内容一键发布到多个社交媒体平台的浏览器扩展。</div></div></div></a><a class="pagination-related" href="/posts/b86884d6/" title="Graphify：把代码库&#x2F;文档&#x2F;PDF 转为可查询知识图谱"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/b86884d6.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-05</div><div class="info-item-2">Graphify：把代码库&#x2F;文档&#x2F;PDF 转为可查询知识图谱</div></div><div class="info-2"><div class="info-item-1">Graphify 是一个将代码库、文档、PDF等多模态资料转化为可查询知识图谱的工具，特别适合与 AI 编程助手配合使用，能显著降低跨会话的 Token 消耗。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Geek</div><div class="author-info-description">分享 AI 应用、Web3 趋势、VPS 搭建、计算机软硬件及网络技术教程，提供高质量的技术干货。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><a id="card-info-btn" href="/atom.xml"><i class="fa-solid fa-rss"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://t.me/geekchatroom" rel="external nofollow noreferrer" target="_blank" title="Telegram"><i class="fa-brands fa-telegram" style="color: #0088cc;"></i></a><a class="social-icon" href="https://www.facebook.com/Geek-Page-104853555514498" rel="external nofollow noreferrer" target="_blank" title="Facebook"><i class="fa-brands fa-facebook" style="color: #1877F2;"></i></a><a class="social-icon" href="https://www.instagram.com/geek_ig" rel="external nofollow noreferrer" target="_blank" title="Instagram"><i class="fa-brands fa-instagram" style="color: #E4405F;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">联系方式：alpineba@gmail.com</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">1.</span> <span class="toc-text">常见问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%8E-crx-%E6%96%87%E4%BB%B6%E5%88%B0%E5%8F%AF%E7%94%A8%E6%89%A9%E5%B1%95%EF%BC%9A%E5%87%A0%E7%A7%8D%E5%AE%89%E8%A3%85%E8%B7%AF%E5%BE%84"><span class="toc-number">2.</span> <span class="toc-text">从 crx 文件到可用扩展：几种安装路径</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A7%A3%E5%8C%85-crx-%E4%B8%8E%E6%8E%92%E6%9F%A5%E5%8A%A0%E8%BD%BD%E5%A4%B1%E8%B4%A5"><span class="toc-number">3.</span> <span class="toc-text">解包 crx 与排查加载失败</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A7%BB%E5%8A%A8%E5%8A%9E%E5%85%AC%E5%9C%BA%E6%99%AF%E4%B8%8B%E7%9A%84%E7%BB%84%E5%90%88%E4%B8%8E%E5%8F%96%E8%88%8D"><span class="toc-number">4.</span> <span class="toc-text">移动办公场景下的组合与取舍</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A7%A3%E5%8C%85%E5%90%8E%E7%9B%AE%E5%BD%95%E7%BB%93%E6%9E%84%E4%B8%8E-manifest-%E6%A0%A1%E9%AA%8C%E8%A6%81%E7%82%B9"><span class="toc-number">5.</span> <span class="toc-text">解包后目录结构与 manifest 校验要点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#crx-%E5%A4%B4%E9%83%A8%E7%BB%93%E6%9E%84%E4%B8%8E%E6%89%8B%E5%8A%A8%E6%8F%90%E5%8F%96"><span class="toc-number">6.</span> <span class="toc-text">crx 头部结构与手动提取</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%9D%9E%E5%95%86%E5%BA%97%E6%9D%A5%E6%BA%90%E6%89%A9%E5%B1%95%E7%9A%84%E6%9D%83%E9%99%90%E4%B8%8E%E5%90%AF%E7%94%A8%E7%8A%B6%E6%80%81"><span class="toc-number">7.</span> <span class="toc-text">非商店来源扩展的权限与启用状态</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E9%98%85%E8%AF%BB"><span class="toc-number">8.</span> <span class="toc-text">相关阅读</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/e24b1291.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"/></a><div class="content"><a class="title" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款">德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款</a><time datetime="2026-12-08T23:32:09.000Z" title="发表于 2026-12-09 07:32:09">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/016a1f64.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"/></a><div class="content"><a class="title" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操">Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操</a><time datetime="2026-12-08T23:30:36.000Z" title="发表于 2026-12-09 07:30:36">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/109752f5.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"/></a><div class="content"><a class="title" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比">用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比</a><time datetime="2026-12-08T23:30:19.000Z" title="发表于 2026-12-09 07:30:19">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/927e6804.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"/></a><div class="content"><a class="title" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手">zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手</a><time datetime="2026-12-08T00:42:13.000Z" title="发表于 2026-12-08 08:42:13">2026-12-08</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/88679ac0.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"/></a><div class="content"><a class="title" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用">阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用</a><time datetime="2026-12-08T00:41:39.000Z" title="发表于 2026-12-08 08:41:39">2026-12-08</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=19ac06ea"></script><script src="/js/main.js?v=0aaeb0d0"></script><script defer src="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.umd.js?v=6.1.14"></script><script src="/pluginsSrc/instant.page/instantpage.js?v=5.2.0" type="module"></script><script src="/pluginsSrc/vanilla-lazyload/dist/lazyload.iife.min.js?v=19.1.3"></script><script src="/pluginsSrc/node-snackbar/dist/snackbar.min.js?v=0.1.16"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://comments.macin.top',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://comments.macin.top',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !false) {
+    // 自己实现评论区懒加载。
+    // twikoo.all.min.js 有 209KB，评论区却在页面最底部，绝大多数读者
+    // 根本滚不到——首屏就拉这 209KB 纯属浪费带宽，在国内网络下能拖慢
+    // 好几秒。主题自带的 btf.loadComment 在这里不可用：它用
+    // IntersectionObserver 观察 #twikoo-wrap，回调始终不来，评论区
+    // 永远空白（_config.butterfly.yml 里那句注释就是这事的记录）。
+    //
+    // 这里 IO + scroll 双保险：IO 负责正常情况，scroll 兜底（有些环境
+    // IO 不触发），再加一次立即检查（短文章评论区可能一开始就在视口内）。
+    const wrap = document.getElementById('twikoo-wrap')
+    if (!wrap) { loadTwikoo(); return }
+
+    let fired = false
+    const io = 'IntersectionObserver' in window
+      ? new IntersectionObserver(entries => {
+          if (entries.some(e => e.isIntersecting)) fire()
+        }, { rootMargin: '900px 0px' })
+      : null
+
+    function cleanup() {
+      if (io) io.disconnect()
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+    function fire() {
+      if (fired) return
+      fired = true
+      cleanup()
+      loadTwikoo()
+    }
+    function check() {
+      // 提前 900px 预加载，读者滚到时基本已经就绪
+      if (wrap.getBoundingClientRect().top < window.innerHeight + 900) fire()
+    }
+
+    if (io) io.observe(wrap)
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check, { passive: true })
+    check()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><script>window.newestComments = {
+  changeContent: content => {
+    if (content === '') return content
+
+    content = content.replace(/<img.*?src="(.*?)"?[^\>]+>/ig, '[图片]') // replace image link
+    content = content.replace(/<a[^>]+?href=["']?([^"']+)["']?[^>]*>([^<]+)<\/a>/gi, '[链接]') // replace url
+    content = content.replace(/<pre><code>.*?<\/pre>/gi, '[代码]') // replace code
+    content = content.replace(/<code>.*?<\/code>/gi, '[代码]') // replace code
+    content = content.replace(/<[^>]+>/g, "") // remove html tag
+
+    if (content.length > 150) {
+      content = content.substring(0, 150) + '...'
+    }
+    return content
+  },
+
+  generateHtml: (array, ele) => {
+    let result = ''
+
+    if (array.length) {
+      for (let i = 0; i < array.length; i++) {
+        result += '<div class="aside-list-item">'
+
+        if (true && array[i].avatar) {
+          const imgAttr = 'data-lazy-src'
+          const lazyloadNative = ''
+          result += `<a href="${array[i].url}" class="thumbnail"><img ${imgAttr}="${array[i].avatar}" alt="${array[i].nick}" ${lazyloadNative}></a>`
+        }
+
+        result += `<div class="content">
+        <a class="comment" href="${array[i].url}" title="${array[i].content}">${array[i].content}</a>
+        <div class="name"><span>${array[i].nick} / </span><time datetime="${array[i].date}">${btf.diffDate(array[i].date, true)}</time></div>
+        </div></div>`
+      }
+    } else {
+      result += '暂无评论'
+    }
+
+    ele.innerHTML = result
+    window.lazyLoadInstance && window.lazyLoadInstance.update()
+    window.pjax && window.pjax.refresh(ele)
+  },
+
+  newestCommentInit: (name, getComment) => {
+    const $dom = document.querySelector('#card-newest-comments .aside-list')
+    if ($dom) {
+      const data = btf.saveToLocal.get(name)
+      if (data) {
+        newestComments.generateHtml(JSON.parse(data), $dom)
+      } else {
+        getComment($dom)
+      }
+    }
+  },
+
+  run: (name, getComment) => {
+    newestComments.newestCommentInit(name, getComment)
+    btf.addGlobalFn('pjaxComplete', () => newestComments.newestCommentInit(name, getComment), name)
+  }
+}</script><script>// 侧边栏最新评论：卡片进入视口才拉 twikoo（省掉首页 209KB 首屏流量）
+const startNewest = () => {
+  const keyName = 'twikoo-newest-comments'
+  const { changeContent, generateHtml, run } = window.newestComments
+
+  const getComment = ele => {
+    const runTwikoo = () => {
+      twikoo.getRecentComments({
+        envId: 'https://comments.macin.top',
+        region: '',
+        pageSize: 3,
+        includeReply: true
+      }).then(res => {
+        const twikooArray = res.map(e => {
+          return {
+            'content': changeContent(e.comment),
+            'avatar': e.avatar,
+            'nick': e.nick,
+            'url': e.url + '#' + e.id,
+            'date': new Date(e.created).toISOString()
+          }
+        })
+
+        btf.saveToLocal.set(keyName, JSON.stringify(twikooArray), 10/(60*24))
+        generateHtml(twikooArray, ele)
+      }).catch(err => {
+        console.error(err)
+        ele.textContent= "无法获取评论，请确认相关配置是否正确"
+      })
+    }
+
+    if (typeof twikoo === 'object') {
+      runTwikoo()
+    } else {
+      btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(runTwikoo)
+    }
+  }
+
+  run(keyName, getComment)
+}
+
+const _card = document.getElementById('card-newest-comments')
+if (_card && 'IntersectionObserver' in window) {
+  const _io = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)) { _io.disconnect(); startNewest() }
+  }, { rootMargin: '300px' })
+  _io.observe(_card)
+} else {
+  window.addEventListener('load', startNewest, { once: true })
+}</script><script defer src="/js/redirecturl.js?v=3388538c"></script><script defer src="/js/read-experience.js?v=5d206064"></script><script>
+  (function () {
+    var fired = false;
+    var load = function () {
+      if (fired) return;
+      fired = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7304614629052385';
+      document.head.appendChild(s);
+    };
+    ['scroll', 'click', 'touchstart'].forEach(function (e) {
+      window.addEventListener(e, load, { once: true, passive: true });
+    });
+    setTimeout(load, 7000);
+  })();
+</script>
+<script src="/pluginsSrc/pjax/pjax.min.js?v=0.2.8" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([data-fancybox]):not([href="/music/"]):not([href="/no-pjax/"])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || ''
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
+    }
+  })
+})</script><script async data-pjax src="/js/busuanzi-self.js?v=f085b1d0"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script defer src="/js/search/local-search.js?v=80cde620"></script></div></div><script async>window.onload=function(){var a=document.createElement('script'),b=document.getElementsByTagName('script')[0];a.type='text/javascript',a.async=!0,a.src='/sw-register.js?v='+Date.now(),b.parentNode.insertBefore(a,b)};</script></body></html>

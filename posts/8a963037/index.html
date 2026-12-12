@@ -1,0 +1,644 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Unraid 教程 文件管理 | 极客的赛博空间 | AI、工具、资源、技术</title><meta name="author" content="Geek"><meta name="copyright" content="Geek"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="Unraid 文件管理教程：安装官方 Dynamix File Manager 插件，右上角图标进入文件管理器，开启特权提升权限、Data Path 改为 &#x2F;mnt&#x2F;user&#x2F; 管理全部文件。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Unraid 教程 文件管理">
+<meta property="og:url" content="https://macin.top/posts/8a963037/">
+<meta property="og:site_name" content="极客的赛博空间 | AI、工具、资源、技术">
+<meta property="og:description" content="Unraid 文件管理教程：安装官方 Dynamix File Manager 插件，右上角图标进入文件管理器，开启特权提升权限、Data Path 改为 &#x2F;mnt&#x2F;user&#x2F; 管理全部文件。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://macin.top/img/covers/8a963037.webp">
+<meta property="article:published_time" content="2025-09-11T05:57:46.000Z">
+<meta property="article:modified_time" content="2025-09-11T05:57:46.000Z">
+<meta property="article:author" content="Geek">
+<meta property="article:tag" content="NAS">
+<meta property="article:tag" content="插件">
+<meta property="article:tag" content="教程">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://macin.top/img/covers/8a963037.webp"><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Unraid 教程 文件管理",
+  "url": "https://macin.top/posts/8a963037/",
+  "image": "https://macin.top/img/covers/8a963037.webp",
+  "datePublished": "2025-09-11T05:57:46.000Z",
+  "dateModified": "2025-09-11T05:57:46.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Geek",
+      "url": "https://macin.top"
+    }
+  ],
+  "description": "Unraid 文件管理教程：安装官方 Dynamix File Manager 插件，右上角图标进入文件管理器，开启特权提升权限、Data Path 改为 /mnt/user/ 管理全部文件。",
+  "inLanguage": "zh-CN",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://macin.top/posts/8a963037/"
+  },
+  "isPartOf": {
+    "@type": "Blog",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://macin.top/img/avatar.png"
+    }
+  },
+  "wordCount": 2598,
+  "timeRequired": "PT6M",
+  "keywords": "教程,NAS,插件",
+  "articleSection": "nas"
+}
+</script><link rel="shortcut icon" href="/img/ast.webp"><link rel="canonical" href="https://macin.top/posts/8a963037/"><link rel="preload" as="image" href="/img/covers/8a963037.webp" fetchpriority="high"/><link rel="stylesheet" href="/css/index.css?v=c12dae1f"><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1"></noscript><link rel="stylesheet" href="/pluginsSrc/node-snackbar/dist/snackbar.min.css?v=0.1.16" media="print" onload="this.media='all'"><link rel="stylesheet" href="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.css?v=6.1.14" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.json","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":10},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":false,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: '/pluginsSrc/@egjs/infinitegrid/dist/infinitegrid.min.js?v=4.13.0',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: true,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Unraid 教程 文件管理',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="preload" as="image" href="/img/astronaut.webp" fetchpriority="high"><link rel="stylesheet" href="/css/hebing.css?v=cb851be8"><script defer fetchpriority="low" data-domain="macin.top" src="https://pl.2020620.xyz/js/script.tagged-events.outbound-links.js"></script><script defer src="/js/affiliate-track.js?v=17f9574f"></script><script defer src="/js/google-funding-choices.js?v=07bc93c5"></script><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><link rel="dns-prefetch" href="https://comments.macin.top"><link rel="preconnect" href="https://comments.macin.top" crossorigin><script>
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://fundingchoicesmessages.google.com/i/pub-7304614629052385?ers=1';
+      document.head.appendChild(s);
+    };
+    // 首次交互立刻加载；否则 6 秒后再拉（不参与首屏，也不拖慢 load）
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 6000);
+  })();
+</script>
+<script>
+  (function() {
+    function signalGooglefcPresent() {
+      if (!window.frames['googlefcPresent']) {
+        if (document.body) {
+          const iframe = document.createElement('iframe');
+          iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px; display: none;';
+          iframe.name = 'googlefcPresent';
+          document.body.appendChild(iframe);
+        } else {
+          setTimeout(signalGooglefcPresent, 0);
+        }
+      }
+    }
+    signalGooglefcPresent();
+  })();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HVDT2NRNTQ');
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-HVDT2NRNTQ';
+      document.head.appendChild(s);
+    };
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 5000);
+  })();
+</script>
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/atom+xml">
+<link rel="alternate" href="/rss2.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/rss+xml">
+<meta name="keywords" content="教程,NAS,插件">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://macin.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "os / nas",
+      "item": "https://macin.top/categories/os/nas/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Unraid 教程 文件管理",
+      "item": "https://macin.top/posts/8a963037/"
+    }
+  ]
+}
+</script>
+</head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/astronaut.webp);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/covers/8a963037.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">极客的赛博空间 | AI、工具、资源、技术</span></a><a class="nav-page-title" href="/"><span class="site-name">Unraid 教程 文件管理</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Unraid 教程 文件管理</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2025-09-11T05:57:46.000Z" title="更新于 2025-09-11 13:57:46">2025-09-11</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/os/">os</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/os/nas/">nas</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">1.7k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>5分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span><span class="post-meta-separator">|</span><span class="post-meta-commentcount"><i class="far fa-comments fa-fw post-meta-icon"></i><span class="post-meta-label">评论数:</span><a href="/posts/8a963037/#post-comment" aria-label="评论数"><span id="twikoo-count"><i class="fa-solid fa-spinner fa-spin"></i></span></a></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;本文已发布&quot;,&quot;messageNext&quot;:&quot;天，部分软件/网盘链接可能失效，请以最新评论或作者更新为准。&quot;,&quot;postUpdate&quot;:&quot;2025-09-11 13:57:46&quot;}" hidden></div><h2 id="Unraid-官方插件-Dynamix-File-Manager"><a href="#Unraid-官方插件-Dynamix-File-Manager" class="headerlink" title="Unraid 官方插件 - Dynamix File Manager"></a>Unraid 官方插件 - Dynamix File Manager</h2><p>Unraid 默认并没有带文件管理器，而是以插件的形式提供给用户来安装，可以在 Unraid 的应用中心搜索 <code>Dynamix File Manager</code> 进行安装。</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/unraid/166.webp" alt="PppxR9_0K2igH" width="742" height="648" loading="lazy" decoding="async"></p>
+<p>安装之后，会在 Unraid 的右上角多出一个图标。</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/unraid/167.webp" alt="yeq5LT_hGHzst" width="307" height="115" loading="lazy" decoding="async"></p>
+<p>点击之后，就可以进入文件管理器了。</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/unraid/168.webp" alt="47Cx5x_sMxcyD" width="1235" height="364" loading="lazy" decoding="async"></p>
+<p>基本的文件管理功能都有，可以满足绝大部分需求。</p>
+<h2 id="简洁轻量易用的-FileBrowser"><a href="#简洁轻量易用的-FileBrowser" class="headerlink" title="简洁轻量易用的 FileBrowser"></a>简洁轻量易用的 FileBrowser</h2><p>如果你觉得 Unraid 自带的 File Manager 插件不够好用，或者不够好看。那么可以试试这款简洁轻量易用的第三方管理器 - FileBrowser。</p>
+<h3 id="应用中心安装"><a href="#应用中心安装" class="headerlink" title="应用中心安装"></a>应用中心安装</h3><p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/unraid/169.webp" alt="GtAnCj_0QFMpd" width="1383" height="461" loading="lazy" decoding="async"></p>
+<p>Unraid 应用中心就有这款文件管理器的镜像，选择 unraides 这款点击安装。</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/unraid/170.webp" alt="ql7gNG_QePfEv" width="1233" height="379" loading="lazy" decoding="async"></p>
+<p>将特权开关打开，给予文件管理器更高的权限等级。将 <code>Data Path</code> 更改为 <code>/mnt/user/</code>，如果不作修改，默认的文件管理器访问端口是 <code>30000</code>。其它配置保持默认不变，之后点击应用。</p>
+<p>默认的用户名和密码均为 admin。</p>
+<h3 id="部署命令"><a href="#部署命令" class="headerlink" title="部署命令"></a>部署命令</h3><p>你也可以通过命令来部署 FileBrowser，部署命令可以直接在 Unraid 右上角的终端中粘贴使用。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">docker run -d \</span><br><span class="line">--name filebrowser \</span><br><span class="line">-v /mnt/user:/srv \</span><br><span class="line">-v /mnt/user/appdata/filebrowser:/database \</span><br><span class="line">-v /mnt/user/appdata/filebrowser:/config \</span><br><span class="line">-e PUID=$(<span class="built_in">id</span> -u) \</span><br><span class="line">-e PGID=$(<span class="built_in">id</span> -g) \</span><br><span class="line">-p 8000:80 \</span><br><span class="line">filebrowser/filebrowser:s6</span><br></pre></td></tr></table></figure>
+
+<p>默认的用户名和密码均为 admin。</p>
+<p>在 FileBrowser 文件管理器的设置中，可以将语言切换为中文。</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/unraid/171.webp" alt="jsck66_OSWX7w" width="1107" height="576" loading="lazy" decoding="async"></p>
+<h2 id="两种安装方式怎么选：应用中心-vs-命令行"><a href="#两种安装方式怎么选：应用中心-vs-命令行" class="headerlink" title="两种安装方式怎么选：应用中心 vs 命令行"></a>两种安装方式怎么选：应用中心 vs 命令行</h2><p>应用中心安装走的是 Unraid 的模板机制，配置项以表单形式呈现，容器创建后可以在 Docker 页面里随时改端口、改路径、改环境变量，改动会被模板保存下来，重装或迁移时仍能复用。缺点是模板里的选项由维护者定义，未必覆盖镜像的全部参数。</p>
+<p>命令行部署则完全由 <code>docker run</code> 的参数决定，适合想精确控制映射关系、或者需要把部署过程脚本化、版本化管理的场景。代价是容器创建后，Unraid 的 Docker 页面里看不到完整的模板配置，后续调整得靠改命令重建容器，或者手动编辑容器配置。如果打算长期维护，建议命令行部署也把 <code>docker run</code> 命令留存下来。</p>
+<p>两种方式都指向同一个镜像源，端口映射不同只是表象：应用中心模板默认把容器内 80 端口映射到宿主机的 <code>30000</code>，而示例命令映射到 <code>8000</code>。访问时用哪个端口，取决于你实际映射到宿主机的那个，容器内监听端口不用改。</p>
+<h2 id="命令参数逐项拆解"><a href="#命令参数逐项拆解" class="headerlink" title="命令参数逐项拆解"></a>命令参数逐项拆解</h2><p><code>-d</code> 让容器在后台运行，不加则前台占用终端。<code>--name filebrowser</code> 指定容器名，后续 <code>docker logs</code>、<code>docker restart</code>、<code>docker stop</code> 都用这个名字定位容器，重名会导致创建失败。</p>
+<p><code>-v /mnt/user:/srv</code> 是核心映射：<code>/mnt/user</code> 是 Unraid 的用户共享层，聚合了所有阵列与缓存池中的共享目录，把它挂到容器内的 <code>/srv</code>，FileBrowser 展示的根目录就是这份聚合视图。若只想暴露某个共享目录，把宿主机侧改成 <code>/mnt/user/某共享名</code> 即可，范围更小也更安全。</p>
+<p><code>-v /mnt/user/appdata/filebrowser:/database</code> 与 <code>-v /mnt/user/appdata/filebrowser:/config</code> 分别挂载数据库与配置目录，两者指向同一个宿主机路径。这样做的意义是持久化：用户账号、密码、语言设置、目录权限规则都落在这些目录里，容器删除重建后配置不丢。放在 <code>appdata</code> 下也符合 Unraid 对应用数据的惯例，能被缓存池加速并被备份工具覆盖。</p>
+<p><code>-e PUID=$(id -u)</code> 和 <code>-e PGID=$(id -g)</code> 传入当前用户的 UID 与 GID，容器内进程以该身份写文件，避免产生的文件在宿主机上归属错误、导致 Unraid 其他服务或 SMB 访问时权限异常。在 Unraid 终端里执行时，<code>$(id -u)</code> 会展开为当前登录用户的数字 ID。</p>
+<p><code>-p 8000:80</code> 中冒号左侧是宿主机端口，右侧是容器内端口。宿主机端口若被占用，容器能启动但访问不到，换一个左侧端口即可。特权开关打开的作用是让容器获得更高权限，涉及对挂载目录的读写与属主变更时更少受阻，但也意味着容器内的操作影响范围更大，只应部署可信镜像。</p>
+<h2 id="常见问题与目录权限"><a href="#常见问题与目录权限" class="headerlink" title="常见问题与目录权限"></a>常见问题与目录权限</h2><p>访问页面提示无法连接，先确认端口：用应用中心装的是 <code>30000</code>，用上面命令装的是 <code>8000</code>，两者不通用。再看容器是否在运行，<code>docker ps</code> 能列出运行中的容器，不在列表里就用 <code>docker logs 容器名</code> 看启动阶段的报错。</p>
+<p>能打开页面但登录失败，优先怀疑默认凭据被改过或数据库目录没正确挂载。默认用户名密码都是 <code>admin</code>；如果 <code>/database</code> 没做持久化，容器重建后账号状态会回到初始值，之前改过的密码自然失效。</p>
+<p>浏览目录时看不到文件、或上传后宿主机上文件属主不对，多半是 PUID&#x2F;PGID 与实际用户不匹配。在 Unraid 终端里用 <code>id</code> 确认当前用户的数字 ID，再对照容器的环境变量。另一个常见原因是挂载路径写成了 <code>/mnt/user0</code> 或某个磁盘路径，那样只能看到部分数据，改回 <code>/mnt/user</code> 才能看到完整聚合视图。</p>
+<h2 id="与官方文件管理器的取舍"><a href="#与官方文件管理器的取舍" class="headerlink" title="与官方文件管理器的取舍"></a>与官方文件管理器的取舍</h2><p>Dynamix File Manager 是插件形态，运行在 Unraid 的 WebGUI 里，不需要额外容器，也不占独立端口，权限直接继承当前登录的 Unraid 用户，操作对象就是本机的共享与磁盘，适合日常在管理界面里顺手改文件、看目录结构。</p>
+<p>FileBrowser 是独立服务，有自己的账号体系，可以给不同的人分配不同目录的访问权限，也能通过浏览器从其他设备访问，适合把文件管理能力开放出去、或者需要独立于 Unraid 登录态使用的场景。代价是多一个常驻容器、多一份要维护的账号与端口配置。</p>
+<p>如果只是偶尔在 Unraid 上挪文件、改权限，插件足够；如果需要多人访问、独立鉴权、或者希望在 Unraid 之外也能管理文件，再上 FileBrowser。两者可以共存，不冲突。</p>
+<h2 id="相关阅读"><a href="#相关阅读" class="headerlink" title="相关阅读"></a>相关阅读</h2><ul>
+<li><a href="/posts/cf3e1ca0/">Unraid 必装的一些插件：好用实用，值得收藏</a> —— Unraid 必装插件推荐：官方文件管理器 Dynamix File Manager 与挂载远程…</li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://macin.top">Geek</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://macin.top/posts/8a963037/">https://macin.top/posts/8a963037/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="external nofollow noreferrer" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://macin.top" target="_blank">极客的赛博空间 | AI、工具、资源、技术</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%95%99%E7%A8%8B/">教程</a><a class="post-meta__tags" href="/tags/NAS/">NAS</a><a class="post-meta__tags" href="/tags/%E6%8F%92%E4%BB%B6/">插件</a></div><div class="post-share"><div class="addtoany"><div class="a2a_kit a2a_kit_size_32 a2a_default_style"><a class="a2a_button_facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook"></a><a class="a2a_button_x" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="x"></a><a class="a2a_button_wechat" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="wechat"></a><a class="a2a_button_sina_weibo" href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F&amp;title=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP" target="_blank" rel="noopener nofollow" aria-label="sina_weibo"></a><a class="a2a_button_facebook_messenger" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook_messenger"></a><a class="a2a_button_email" href="mailto:?subject=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP&amp;body=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="email"></a><a class="a2a_button_copy_link" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="copy_link"></a><a class="a2a_dd" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="More sharing options"></a></div></div><script>(function () {
+  var loaded = false;
+  function loadA2A() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://static.addtoany.com/menu/page.js';
+    document.head.appendChild(s);
+  }
+  ['scroll', 'touchstart'].forEach(function (e) {
+    window.addEventListener(e, loadA2A, { once: true, passive: true });
+  });
+})();</script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/abb7ed00/" title="Unraid 教程 网络测速"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/abb7ed00.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Unraid 教程 网络测速</div></div><div class="info-2"><div class="info-item-1">Unraid 网络测速教程：部署 SpeedTest 与 iPerf3 测试网络连接状况，找出家庭网络中拖后腿的环节，内网性能排查利器。</div></div></div></a><a class="pagination-related" href="/posts/3e493111/" title="Unraid 教程 用户和共享"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/3e493111.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">Unraid 教程 用户和共享</div></div><div class="info-2"><div class="info-item-1">Unraid 用户与共享教程：为家庭成员分配独立账号，通过共享文件夹访问指定资源，注意普通用户无法登录 WebUI，仅能访问 root 分配的共享。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/599625e7/" title="omv NUT 插件配置 UPS 后备电源指南（各型号通用解决方案）"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/599625e7.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-08-27</div><div class="info-item-2">omv NUT 插件配置 UPS 后备电源指南（各型号通用解决方案）</div></div><div class="info-2"><div class="info-item-1">OMV NUT 插件配置 UPS 后备电源指南：断电时自动关闭 NAS 保护硬盘，driver 默认 usbhid-ups，各型号通用解决方案。</div></div></div></a><a class="pagination-related" href="/posts/f9be3020/" title="omv7 插件的介绍安装"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/f9be3020.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-03-22</div><div class="info-item-2">omv7 插件的介绍安装</div></div><div class="info-2"><div class="info-item-1">OMV7 插件介绍与安装：扫描日志封禁恶意 IP、磁盘故障告警等系统插件说明，附 NAS 使用前的 IP 端口与密码规划建议。</div></div></div></a><a class="pagination-related" href="/posts/4c276d35/" title="网心云能把宽带费赚回来吗？真实收益 + 避坑指南"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/4c276d35.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-09-11</div><div class="info-item-2">网心云能把宽带费赚回来吗？真实收益 + 避坑指南</div></div><div class="info-2"><div class="info-item-1">在 fnOS 上装 Docker 版网心云把宽带钱赚回来：PCDN 占上传带宽注意运营商管控，收益低可能连电费都赚不回，需谨慎尝试。</div></div></div></a><a class="pagination-related" href="/posts/6668a614/" title="omv 控制台 web 页面密码重置"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/6668a614.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-03-23</div><div class="info-item-2">omv 控制台 web 页面密码重置</div></div><div class="info-2"><div class="info-item-1">OMV 控制台 Web 页面密码重置教程：SSH 登录 root 后运行 omv-firstaid 命令行工具，选择重置密码选项完成操作。</div></div></div></a><a class="pagination-related" href="/posts/8c440a3e/" title="fnOS 教程 远程访问 fnOS - 比扬云 SD-WAN 组网"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/8c440a3e.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-09-11</div><div class="info-item-2">fnOS 教程 远程访问 fnOS - 比扬云 SD-WAN 组网</div></div><div class="info-2"><div class="info-item-1">fnOS 远程访问教程：比扬云 SD-WAN 组网把分散设备连成虚拟网络，家庭版免费 5 个账号，已上架飞牛应用市场可直接安装。</div></div></div></a><a class="pagination-related" href="/posts/bd417911/" title="fnOS 教程 查找 fnOS 设备"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/bd417911.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-09-11</div><div class="info-item-2">fnOS 教程 查找 fnOS 设备</div></div><div class="info-2"><div class="info-item-1">fnOS 查找设备教程：IP 地址变化导致连不上时，用手机 App 或网页工具在同一个网络内查找 fnOS 设备，恢复远程访问。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Geek</div><div class="author-info-description">分享 AI 应用、Web3 趋势、VPS 搭建、计算机软硬件及网络技术教程，提供高质量的技术干货。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><a id="card-info-btn" href="/atom.xml"><i class="fa-solid fa-rss"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://t.me/geekchatroom" rel="external nofollow noreferrer" target="_blank" title="Telegram"><i class="fa-brands fa-telegram" style="color: #0088cc;"></i></a><a class="social-icon" href="https://www.facebook.com/Geek-Page-104853555514498" rel="external nofollow noreferrer" target="_blank" title="Facebook"><i class="fa-brands fa-facebook" style="color: #1877F2;"></i></a><a class="social-icon" href="https://www.instagram.com/geek_ig" rel="external nofollow noreferrer" target="_blank" title="Instagram"><i class="fa-brands fa-instagram" style="color: #E4405F;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">联系方式：alpineba@gmail.com</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#Unraid-%E5%AE%98%E6%96%B9%E6%8F%92%E4%BB%B6-Dynamix-File-Manager"><span class="toc-number">1.</span> <span class="toc-text">Unraid 官方插件 - Dynamix File Manager</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AE%80%E6%B4%81%E8%BD%BB%E9%87%8F%E6%98%93%E7%94%A8%E7%9A%84-FileBrowser"><span class="toc-number">2.</span> <span class="toc-text">简洁轻量易用的 FileBrowser</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BA%94%E7%94%A8%E4%B8%AD%E5%BF%83%E5%AE%89%E8%A3%85"><span class="toc-number">2.1.</span> <span class="toc-text">应用中心安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%83%A8%E7%BD%B2%E5%91%BD%E4%BB%A4"><span class="toc-number">2.2.</span> <span class="toc-text">部署命令</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%A4%E7%A7%8D%E5%AE%89%E8%A3%85%E6%96%B9%E5%BC%8F%E6%80%8E%E4%B9%88%E9%80%89%EF%BC%9A%E5%BA%94%E7%94%A8%E4%B8%AD%E5%BF%83-vs-%E5%91%BD%E4%BB%A4%E8%A1%8C"><span class="toc-number">3.</span> <span class="toc-text">两种安装方式怎么选：应用中心 vs 命令行</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%91%BD%E4%BB%A4%E5%8F%82%E6%95%B0%E9%80%90%E9%A1%B9%E6%8B%86%E8%A7%A3"><span class="toc-number">4.</span> <span class="toc-text">命令参数逐项拆解</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E4%B8%8E%E7%9B%AE%E5%BD%95%E6%9D%83%E9%99%90"><span class="toc-number">5.</span> <span class="toc-text">常见问题与目录权限</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8E%E5%AE%98%E6%96%B9%E6%96%87%E4%BB%B6%E7%AE%A1%E7%90%86%E5%99%A8%E7%9A%84%E5%8F%96%E8%88%8D"><span class="toc-number">6.</span> <span class="toc-text">与官方文件管理器的取舍</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E9%98%85%E8%AF%BB"><span class="toc-number">7.</span> <span class="toc-text">相关阅读</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/e24b1291.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"/></a><div class="content"><a class="title" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款">德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款</a><time datetime="2026-12-08T23:32:09.000Z" title="发表于 2026-12-09 07:32:09">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/016a1f64.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"/></a><div class="content"><a class="title" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操">Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操</a><time datetime="2026-12-08T23:30:36.000Z" title="发表于 2026-12-09 07:30:36">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/109752f5.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"/></a><div class="content"><a class="title" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比">用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比</a><time datetime="2026-12-08T23:30:19.000Z" title="发表于 2026-12-09 07:30:19">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/927e6804.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"/></a><div class="content"><a class="title" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手">zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手</a><time datetime="2026-12-08T00:42:13.000Z" title="发表于 2026-12-08 08:42:13">2026-12-08</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/88679ac0.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"/></a><div class="content"><a class="title" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用">阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用</a><time datetime="2026-12-08T00:41:39.000Z" title="发表于 2026-12-08 08:41:39">2026-12-08</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=19ac06ea"></script><script src="/js/main.js?v=0aaeb0d0"></script><script defer src="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.umd.js?v=6.1.14"></script><script src="/pluginsSrc/instant.page/instantpage.js?v=5.2.0" type="module"></script><script src="/pluginsSrc/vanilla-lazyload/dist/lazyload.iife.min.js?v=19.1.3"></script><script src="/pluginsSrc/node-snackbar/dist/snackbar.min.js?v=0.1.16"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://comments.macin.top',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://comments.macin.top',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !false) {
+    // 自己实现评论区懒加载。
+    // twikoo.all.min.js 有 209KB，评论区却在页面最底部，绝大多数读者
+    // 根本滚不到——首屏就拉这 209KB 纯属浪费带宽，在国内网络下能拖慢
+    // 好几秒。主题自带的 btf.loadComment 在这里不可用：它用
+    // IntersectionObserver 观察 #twikoo-wrap，回调始终不来，评论区
+    // 永远空白（_config.butterfly.yml 里那句注释就是这事的记录）。
+    //
+    // 这里 IO + scroll 双保险：IO 负责正常情况，scroll 兜底（有些环境
+    // IO 不触发），再加一次立即检查（短文章评论区可能一开始就在视口内）。
+    const wrap = document.getElementById('twikoo-wrap')
+    if (!wrap) { loadTwikoo(); return }
+
+    let fired = false
+    const io = 'IntersectionObserver' in window
+      ? new IntersectionObserver(entries => {
+          if (entries.some(e => e.isIntersecting)) fire()
+        }, { rootMargin: '900px 0px' })
+      : null
+
+    function cleanup() {
+      if (io) io.disconnect()
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+    function fire() {
+      if (fired) return
+      fired = true
+      cleanup()
+      loadTwikoo()
+    }
+    function check() {
+      // 提前 900px 预加载，读者滚到时基本已经就绪
+      if (wrap.getBoundingClientRect().top < window.innerHeight + 900) fire()
+    }
+
+    if (io) io.observe(wrap)
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check, { passive: true })
+    check()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><script>window.newestComments = {
+  changeContent: content => {
+    if (content === '') return content
+
+    content = content.replace(/<img.*?src="(.*?)"?[^\>]+>/ig, '[图片]') // replace image link
+    content = content.replace(/<a[^>]+?href=["']?([^"']+)["']?[^>]*>([^<]+)<\/a>/gi, '[链接]') // replace url
+    content = content.replace(/<pre><code>.*?<\/pre>/gi, '[代码]') // replace code
+    content = content.replace(/<code>.*?<\/code>/gi, '[代码]') // replace code
+    content = content.replace(/<[^>]+>/g, "") // remove html tag
+
+    if (content.length > 150) {
+      content = content.substring(0, 150) + '...'
+    }
+    return content
+  },
+
+  generateHtml: (array, ele) => {
+    let result = ''
+
+    if (array.length) {
+      for (let i = 0; i < array.length; i++) {
+        result += '<div class="aside-list-item">'
+
+        if (true && array[i].avatar) {
+          const imgAttr = 'data-lazy-src'
+          const lazyloadNative = ''
+          result += `<a href="${array[i].url}" class="thumbnail"><img ${imgAttr}="${array[i].avatar}" alt="${array[i].nick}" ${lazyloadNative}></a>`
+        }
+
+        result += `<div class="content">
+        <a class="comment" href="${array[i].url}" title="${array[i].content}">${array[i].content}</a>
+        <div class="name"><span>${array[i].nick} / </span><time datetime="${array[i].date}">${btf.diffDate(array[i].date, true)}</time></div>
+        </div></div>`
+      }
+    } else {
+      result += '暂无评论'
+    }
+
+    ele.innerHTML = result
+    window.lazyLoadInstance && window.lazyLoadInstance.update()
+    window.pjax && window.pjax.refresh(ele)
+  },
+
+  newestCommentInit: (name, getComment) => {
+    const $dom = document.querySelector('#card-newest-comments .aside-list')
+    if ($dom) {
+      const data = btf.saveToLocal.get(name)
+      if (data) {
+        newestComments.generateHtml(JSON.parse(data), $dom)
+      } else {
+        getComment($dom)
+      }
+    }
+  },
+
+  run: (name, getComment) => {
+    newestComments.newestCommentInit(name, getComment)
+    btf.addGlobalFn('pjaxComplete', () => newestComments.newestCommentInit(name, getComment), name)
+  }
+}</script><script>// 侧边栏最新评论：卡片进入视口才拉 twikoo（省掉首页 209KB 首屏流量）
+const startNewest = () => {
+  const keyName = 'twikoo-newest-comments'
+  const { changeContent, generateHtml, run } = window.newestComments
+
+  const getComment = ele => {
+    const runTwikoo = () => {
+      twikoo.getRecentComments({
+        envId: 'https://comments.macin.top',
+        region: '',
+        pageSize: 3,
+        includeReply: true
+      }).then(res => {
+        const twikooArray = res.map(e => {
+          return {
+            'content': changeContent(e.comment),
+            'avatar': e.avatar,
+            'nick': e.nick,
+            'url': e.url + '#' + e.id,
+            'date': new Date(e.created).toISOString()
+          }
+        })
+
+        btf.saveToLocal.set(keyName, JSON.stringify(twikooArray), 10/(60*24))
+        generateHtml(twikooArray, ele)
+      }).catch(err => {
+        console.error(err)
+        ele.textContent= "无法获取评论，请确认相关配置是否正确"
+      })
+    }
+
+    if (typeof twikoo === 'object') {
+      runTwikoo()
+    } else {
+      btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(runTwikoo)
+    }
+  }
+
+  run(keyName, getComment)
+}
+
+const _card = document.getElementById('card-newest-comments')
+if (_card && 'IntersectionObserver' in window) {
+  const _io = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)) { _io.disconnect(); startNewest() }
+  }, { rootMargin: '300px' })
+  _io.observe(_card)
+} else {
+  window.addEventListener('load', startNewest, { once: true })
+}</script><script defer src="/js/redirecturl.js?v=3388538c"></script><script defer src="/js/read-experience.js?v=5d206064"></script><script>
+  (function () {
+    var fired = false;
+    var load = function () {
+      if (fired) return;
+      fired = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7304614629052385';
+      document.head.appendChild(s);
+    };
+    ['scroll', 'click', 'touchstart'].forEach(function (e) {
+      window.addEventListener(e, load, { once: true, passive: true });
+    });
+    setTimeout(load, 7000);
+  })();
+</script>
+<script src="/pluginsSrc/pjax/pjax.min.js?v=0.2.8" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([data-fancybox]):not([href="/music/"]):not([href="/no-pjax/"])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || ''
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
+    }
+  })
+})</script><script async data-pjax src="/js/busuanzi-self.js?v=f085b1d0"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script defer src="/js/search/local-search.js?v=80cde620"></script></div></div><script async>window.onload=function(){var a=document.createElement('script'),b=document.getElementsByTagName('script')[0];a.type='text/javascript',a.async=!0,a.src='/sw-register.js?v='+Date.now(),b.parentNode.insertBefore(a,b)};</script></body></html>

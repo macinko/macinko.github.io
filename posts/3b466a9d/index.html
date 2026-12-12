@@ -1,0 +1,718 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>ExplorerPatcher 一招解决 Win11 的 BUG，还提升性能，节省内存 | 极客的赛博空间 | AI、工具、资源、技术</title><meta name="author" content="Geek"><meta name="copyright" content="Geek"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="ExplorerPatcher 免费开源工具：解决 Win11 更新（KB5070311）导致的文件管理器白闪、登录图标消失、显卡驱动冲突等问题，同时提升性能节省内存。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ExplorerPatcher 一招解决 Win11 的 BUG，还提升性能，节省内存">
+<meta property="og:url" content="https://macin.top/posts/3b466a9d/">
+<meta property="og:site_name" content="极客的赛博空间 | AI、工具、资源、技术">
+<meta property="og:description" content="ExplorerPatcher 免费开源工具：解决 Win11 更新（KB5070311）导致的文件管理器白闪、登录图标消失、显卡驱动冲突等问题，同时提升性能节省内存。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://macin.top/img/covers/3b466a9d.webp">
+<meta property="article:published_time" content="2025-12-07T01:38:14.000Z">
+<meta property="article:modified_time" content="2026-12-10T00:39:40.000Z">
+<meta property="article:author" content="Geek">
+<meta property="article:tag" content="Windows">
+<meta property="article:tag" content="系统优化">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://macin.top/img/covers/3b466a9d.webp"><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "ExplorerPatcher 一招解决 Win11 的 BUG，还提升性能，节省内存",
+  "url": "https://macin.top/posts/3b466a9d/",
+  "image": "https://macin.top/img/covers/3b466a9d.webp",
+  "datePublished": "2025-12-07T01:38:14.000Z",
+  "dateModified": "2026-12-10T00:39:40.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Geek",
+      "url": "https://macin.top"
+    }
+  ],
+  "description": "ExplorerPatcher 免费开源工具：解决 Win11 更新（KB5070311）导致的文件管理器白闪、登录图标消失、显卡驱动冲突等问题，同时提升性能节省内存。",
+  "inLanguage": "zh-CN",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://macin.top/posts/3b466a9d/"
+  },
+  "isPartOf": {
+    "@type": "Blog",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://macin.top/img/avatar.png"
+    }
+  },
+  "wordCount": 3972,
+  "timeRequired": "PT10M",
+  "keywords": "Windows,系统优化",
+  "articleSection": "windows"
+}
+</script><link rel="shortcut icon" href="/img/ast.webp"><link rel="canonical" href="https://macin.top/posts/3b466a9d/"><link rel="preload" as="image" href="/img/covers/3b466a9d.webp" fetchpriority="high"/><link rel="stylesheet" href="/css/index.css?v=c12dae1f"><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1"></noscript><link rel="stylesheet" href="/pluginsSrc/node-snackbar/dist/snackbar.min.css?v=0.1.16" media="print" onload="this.media='all'"><link rel="stylesheet" href="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.css?v=6.1.14" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.json","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":10},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":false,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: '/pluginsSrc/@egjs/infinitegrid/dist/infinitegrid.min.js?v=4.13.0',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: true,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'ExplorerPatcher 一招解决 Win11 的 BUG，还提升性能，节省内存',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="preload" as="image" href="/img/astronaut.webp" fetchpriority="high"><link rel="stylesheet" href="/css/hebing.css?v=cb851be8"><script defer fetchpriority="low" data-domain="macin.top" src="https://pl.2020620.xyz/js/script.tagged-events.outbound-links.js"></script><script defer src="/js/affiliate-track.js?v=17f9574f"></script><script defer src="/js/google-funding-choices.js?v=07bc93c5"></script><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><link rel="dns-prefetch" href="https://comments.macin.top"><link rel="preconnect" href="https://comments.macin.top" crossorigin><script>
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://fundingchoicesmessages.google.com/i/pub-7304614629052385?ers=1';
+      document.head.appendChild(s);
+    };
+    // 首次交互立刻加载；否则 6 秒后再拉（不参与首屏，也不拖慢 load）
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 6000);
+  })();
+</script>
+<script>
+  (function() {
+    function signalGooglefcPresent() {
+      if (!window.frames['googlefcPresent']) {
+        if (document.body) {
+          const iframe = document.createElement('iframe');
+          iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px; display: none;';
+          iframe.name = 'googlefcPresent';
+          document.body.appendChild(iframe);
+        } else {
+          setTimeout(signalGooglefcPresent, 0);
+        }
+      }
+    }
+    signalGooglefcPresent();
+  })();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HVDT2NRNTQ');
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-HVDT2NRNTQ';
+      document.head.appendChild(s);
+    };
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 5000);
+  })();
+</script>
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/atom+xml">
+<link rel="alternate" href="/rss2.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/rss+xml">
+<meta name="keywords" content="Windows,系统优化">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "禁用 WinUI 后内存能降多少？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "正文中网友 @Bob Pony 的观察值是从约 87MB 降至 42MB 左右，降幅约 51%。但正文明确说明这是特定环境下的观察值，不应作为通用预期，因为标签页、云同步状态、第三方右键扩展都会影响开销。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "ExplorerPatcher 怎么安装和打开设置？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "下载后直接运行 ep_setup.exe 就会自动安装生效，安装后会自动重启文件管理器。然后在任务栏上右键选属性，即可打开 ExplorerPatcher 的设置界面。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Win10 和 Win7 命令栏样式怎么选？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Win10 样式布局贴近近年习惯，功能项和 Win11 对应直接，迁移成本低。Win7 样式更精简，适合主要靠快捷键和右键菜单操作的用户。选择后需重启文件资源管理器才生效。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "设置后没生效怎么办？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "先确认设置是否真的落盘、进程是否真的重启过。可用任务管理器结束 explorer.exe，再从「文件 → 运行新任务」输入 explorer 重新拉起，或直接重启系统确认。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "只关命令栏会改变右键菜单吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不会。Win11 的简化右键菜单和命令栏是两套独立开关，ExplorerPatcher 里可以分别控制。想彻底回到 Win10 手感，需要同时调整右键菜单选项。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "ExplorerPatcher 出问题怎么卸载恢复？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "优先走工具自带设置里的还原选项恢复默认界面，不行则从控制面板「程序和功能」里的独立条目卸载。不要手工删 DLL，容易留下悬空的加载项注册导致开机外壳加载失败。"
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://macin.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "os / windows",
+      "item": "https://macin.top/categories/os/windows/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "ExplorerPatcher 一招解决 Win11 的 BUG，还提升性能，节省内存",
+      "item": "https://macin.top/posts/3b466a9d/"
+    }
+  ]
+}
+</script>
+</head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/astronaut.webp);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/covers/3b466a9d.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">极客的赛博空间 | AI、工具、资源、技术</span></a><a class="nav-page-title" href="/"><span class="site-name">ExplorerPatcher 一招解决 Win11 的 BUG，还提升性能，节省内存</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">ExplorerPatcher 一招解决 Win11 的 BUG，还提升性能，节省内存</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-10T00:39:40.000Z" title="更新于 2026-12-10 08:39:40">2026-12-10</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/os/">os</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/os/windows/">windows</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">3k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>9分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span><span class="post-meta-separator">|</span><span class="post-meta-commentcount"><i class="far fa-comments fa-fw post-meta-icon"></i><span class="post-meta-label">评论数:</span><a href="/posts/3b466a9d/#post-comment" aria-label="评论数"><span id="twikoo-count"><i class="fa-solid fa-spinner fa-spin"></i></span></a></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;本文已发布&quot;,&quot;messageNext&quot;:&quot;天，部分软件/网盘链接可能失效，请以最新评论或作者更新为准。&quot;,&quot;postUpdate&quot;:&quot;2026-12-10 08:39:40&quot;}" hidden></div><p>微软 Win11 推出的可选预览更新（KB5070311）近期遭遇大量用户投诉，集中出现安装失败、<strong>文件管理器 “闪光弹”</strong>、登录图标消失及显卡驱动冲突等多重故障。</p>
+<p>后续微软官方确认，该更新破坏了文件资源管理器的深色模式体验。用户在打开新标签页、切换文件夹或点击详细信息面板后，屏幕会突然出现刺眼的白色闪烁。</p>
+<p>不过针对 “闪光弹” Bug 及系统卡顿问题，网友 @Bob Pony 他发现禁用文件资源管理器中的 WinUI 元素，<strong>不仅能彻底消除白屏闪烁故障，还能让文件管理器启动速度大幅提升，内存占用量更是从约 87MB 降至 42MB 左右，降幅达 51%。</strong></p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/win11/7.webp" alt="ExplorerPatcher 一招解决 配图 1" width="640" height="480" loading="lazy" decoding="async"></p>
+<p>这一操作的核心是<strong>用 Win10 Ribbon 菜单或 Win7 命令栏等更稳定的旧版 UI</strong>，替代微软 2023 年起逐步迁移的 WinUI 组件，而后者被证实是导致资源管理器臃肿迟缓的主要原因。</p>
+<p>想要禁用 WinUI 及其相关 XAML 组件需要用到这款「ExplorerPatcher」免费开源的工具。</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/win11/8.webp" alt="ExplorerPatcher 一招解决 配图 2" width="906" height="632" loading="lazy" decoding="async"></p>
+<p>这款工具可以让 Win11 用户能够自由地恢复或修改系统界面，例如让 Win11 使用 Win10 磁贴开始菜单 &#x2F; 任务栏，看之前发布过的介绍：[这款开源软件，让 Win11 用户狂喜！</p>
+<h2 id="使用介绍"><a href="#使用介绍" class="headerlink" title="使用介绍"></a>使用介绍</h2><p>下载后直接运行 ep_setup.exe 就会自动安装生效了，安装后会自动重启文件管理器。然后任务栏上右键 - 属性，就可以打开「ExplorerPatcher」的设置界面了。</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/win11/9.webp" alt="ExplorerPatcher 一招解决 配图 3" width="892" height="565" loading="lazy" decoding="async"></p>
+<p>在 “文件资源管理器” 菜单中取消勾选 “Windows 11 命令栏”，选择旧版菜单样式即可，例如 Windows 10 或者 Windows 7，设置后重启文件资源管理器便能生效。</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/win11/10.webp" alt="ExplorerPatcher 一招解决 配图 4" width="906" height="632" loading="lazy" decoding="async"></p>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><p>此次更新风波再次暴露了 WinUI 架构迁移过程中的兼容性问题。微软官方已确认相关故障，承诺将在后续补丁中完善修复。</p>
+<p>下载地址</p>
+<p><strong>网盘下载：</strong><br><a target="_blank" rel="noopener external nofollow noreferrer" href="https://pan.quark.cn/s/e08d36040341">https://pan.quark.cn/s/e08d36040341</a></p>
+<p><strong>项目地址：</strong></p>
+<p><a target="_blank" rel="noopener external nofollow noreferrer" href="https://github.com/valinet/ExplorerPatcher">https://github.com/valinet/ExplorerPatcher</a></p>
+<h2 id="先理解「Windows-11-命令栏」到底是什么"><a href="#先理解「Windows-11-命令栏」到底是什么" class="headerlink" title="先理解「Windows 11 命令栏」到底是什么"></a>先理解「Windows 11 命令栏」到底是什么</h2><p>ExplorerPatcher 设置里的「Windows 11 命令栏」开关，控制的不是文件资源管理器顶部的整个地址栏区域，而是微软从 Win11 起替换掉旧版命令栏的那套基于 WinUI&#x2F;XAML 的工具栏实现。旧版方案里，文件资源管理器顶部的「新建」「剪切」「复制」「粘贴」「删除」「重命名」「共享」「查看」等按钮由传统 Win32 控件绘制；新版换成了 WinUI 组件，并且和标签页、详细信息面板等界面元素共用同一套 XAML 渲染链路。原文提到的「白屏闪烁」，本质就是这条链路在深色模式下重绘时出现的底色错乱。</p>
+<p>取消勾选这个选项后，ExplorerPatcher 会让文件资源管理器回退到旧版命令栏渲染路径，WinUI 那部分控件不再被加载。这解释了两件事：一是为什么它能同时缓解闪烁和降低内存占用——少加载一套 UI 框架本身就省资源；二是为什么不同人感受到的收益差别很大——系统里标签页、云同步状态、第三方右键扩展的启用情况都会影响这部分开销。所以原文里「87MB 降到 42MB」应理解为特定环境下的观察值，不应作为通用预期。</p>
+<h2 id="设置项怎么选：Win10-命令栏与-Win7-命令栏"><a href="#设置项怎么选：Win10-命令栏与-Win7-命令栏" class="headerlink" title="设置项怎么选：Win10 命令栏与 Win7 命令栏"></a>设置项怎么选：Win10 命令栏与 Win7 命令栏</h2><p>ExplorerPatcher 在该设置中提供的不止一个选项，常见的是 Windows 10 和 Windows 7 两种旧版样式。二者的区别不只是外观：</p>
+<ul>
+<li><strong>Windows 10 样式</strong>：命令栏布局和 Win10 时代一致，按钮分组、图标风格贴近近年用户习惯，功能项和 Win11 的对应关系比较直接，日常使用迁移成本低。</li>
+<li><strong>Windows 7 样式</strong>：更接近经典资源管理器的命令栏形态，界面元素更精简，适合追求极简工具栏、主要靠快捷键和右键菜单操作的用户。</li>
+</ul>
+<p>选择后需要重启文件资源管理器才生效，原文已提到这点。实际操作中，如果只是关闭了 Win11 命令栏但样式没切换成功，常见原因是设置没有正确落盘或资源管理器进程没有完全退出。可以用任务管理器结束 <code>explorer.exe</code> 再重新启动，或直接重启系统确认。另外，切到旧版命令栏后，Win11 新增的部分入口（例如和标签页、共享相关的一些按钮）位置会变化甚至不出现，这属于回退旧 UI 的正常代价，不是故障。</p>
+<h2 id="什么时候值得用，什么时候该绕开"><a href="#什么时候值得用，什么时候该绕开" class="headerlink" title="什么时候值得用，什么时候该绕开"></a>什么时候值得用，什么时候该绕开</h2><p>回退旧版命令栏属于「用旧 UI 换稳定和轻量」的做法，适合以下场景：系统更新后文件资源管理器频繁白屏闪烁、切换标签页或详细信息面板时卡顿明显；机器内存偏紧，希望压掉一部分常驻 UI 开销；对 Win11 新版命令栏的新增入口没有硬性依赖。</p>
+<p>需要谨慎的情况也值得说清楚。ExplorerPatcher 的工作方式是挂接并修改系统外壳进程的行为，它依赖系统内部实现细节，Windows 大版本更新后出现设置失效、界面异常甚至资源管理器崩溃都不罕见，通常需要等工具跟进适配。因此建议：升级系统大版本前先确认工具有无对应版本说明；出问题时优先通过工具自身的卸载入口还原，而不是手工删文件；企业或受管控设备上使用前确认是否符合终端管理策略。</p>
+<p>如果不打算引入这类工具，也有更保守的替代思路：等待微软在后续补丁中修复深色模式闪烁；临时改用系统设置里的深色&#x2F;浅色模式切换来规避特定触发路径；或把常用目录固定到快速访问、用快捷键替代命令栏操作，减少对闪烁触发界面的依赖。这些方案不会带来内存收益，但改动面最小。</p>
+<h2 id="安装方式与「自动生效」背后的机制"><a href="#安装方式与「自动生效」背后的机制" class="headerlink" title="安装方式与「自动生效」背后的机制"></a>安装方式与「自动生效」背后的机制</h2><p>ExplorerPatcher 的安装入口就是 <code>ep_setup.exe</code>，运行后它会把主 DLL 注入到 <code>explorer.exe</code> 的进程空间，并注册为外壳的加载项，所以安装完成会看到任务栏和文件资源管理器短暂闪一下、自动重启——那不是崩溃，是外壳进程被重新拉起以加载新组件。理解这一点很关键：它的所有「设置」本质上是写进注册表的开关，改动后同样要靠重启 <code>explorer.exe</code> 才能被重新读取。</p>
+<p>因此排查问题时，第一原则是确认「设置是否真的落盘 + 进程是否真的重启过」。任务管理器里结束 <code>explorer.exe</code> 后，从「文件 → 运行新任务」输入 <code>explorer</code> 即可重新拉起；如果外壳起不来，可用 <code>Win+R</code> 直接调出运行框再试。卸载方面，ExplorerPatcher 在控制面板的「程序和功能」里会以独立条目出现，优先走它自带的卸载入口，而不是手工删 DLL——手工删容易留下悬空的加载项注册，导致下次开机外壳加载失败。</p>
+<h2 id="命令栏回退与标签页、右键菜单的相互影响"><a href="#命令栏回退与标签页、右键菜单的相互影响" class="headerlink" title="命令栏回退与标签页、右键菜单的相互影响"></a>命令栏回退与标签页、右键菜单的相互影响</h2><p>取消勾选「Windows 11 命令栏」只改变工具栏那一层的渲染路径，但文件资源管理器是一个整体，相邻功能会跟着联动：</p>
+<ul>
+<li><strong>标签页</strong>：Win11 的多标签页本身也建立在较新的外壳组件上，回退命令栏后标签页通常仍可用，但部分与标签页联动的按钮位置会变化。</li>
+<li><strong>右键菜单</strong>：Win11 的简化右键菜单和命令栏是两套独立开关，ExplorerPatcher 里可以分别控制。想彻底回到 Win10 手感，需要同时调整右键菜单选项，只关命令栏不会改变右键样式。</li>
+<li><strong>第三方右键扩展</strong>：这类扩展挂接在传统菜单体系上，回退旧版命令栏后它们往往显示得更完整；反过来，如果你之前为了在 Win11 新菜单里看到它们而做过额外配置，回退后可能反而重复出现。</li>
+</ul>
+<p>这也是为什么同一套设置在不同机器上体验不一致：外壳界面是多个组件叠加的结果，改动其中一层，其余层的表现取决于本机启用了哪些特性。</p>
+<h2 id="版本适配与故障恢复的稳妥做法"><a href="#版本适配与故障恢复的稳妥做法" class="headerlink" title="版本适配与故障恢复的稳妥做法"></a>版本适配与故障恢复的稳妥做法</h2><p>ExplorerPatcher 依赖 Windows 外壳的内部实现，微软每次较大幅度的功能更新都可能让某些选项失效。判断是否「工具没跟上」有个简单信号：设置项明明勾选正确、<code>explorer.exe</code> 也重启过，界面却毫无变化，或重启后外壳反复崩溃。此时不要反复重装，先确认工具版本是否声明支持当前系统构建号，再决定是等待更新还是先卸载还原。</p>
+<p>出问题时的恢复顺序建议是：先用工具自身设置里的还原选项恢复默认界面；不行则走控制面板卸载；最坏情况下若外壳已无法正常启动，可在安全模式或通过任务管理器新建任务运行卸载程序。日常使用中，系统大版本更新前把 ExplorerPatcher 暂时卸载、更新完再装回，是比「带着它一起升级」更省事的做法。</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><p><strong>禁用 WinUI 后内存能降多少？</strong></p>
+<p>正文中网友 @Bob Pony 的观察值是从约 87MB 降至 42MB 左右，降幅约 51%。但正文明确说明这是特定环境下的观察值，不应作为通用预期，因为标签页、云同步状态、第三方右键扩展都会影响开销。</p>
+<p><strong>ExplorerPatcher 怎么安装和打开设置？</strong></p>
+<p>下载后直接运行 <code>ep_setup.exe</code> 就会自动安装生效，安装后会自动重启文件管理器。然后在任务栏上右键选属性，即可打开 ExplorerPatcher 的设置界面。</p>
+<p><strong>Win10 和 Win7 命令栏样式怎么选？</strong></p>
+<p>Win10 样式布局贴近近年习惯，功能项和 Win11 对应直接，迁移成本低。Win7 样式更精简，适合主要靠快捷键和右键菜单操作的用户。选择后需重启文件资源管理器才生效。</p>
+<p><strong>设置后没生效怎么办？</strong></p>
+<p>先确认设置是否真的落盘、进程是否真的重启过。可用任务管理器结束 <code>explorer.exe</code>，再从「文件 → 运行新任务」输入 <code>explorer</code> 重新拉起，或直接重启系统确认。</p>
+<p><strong>只关命令栏会改变右键菜单吗？</strong></p>
+<p>不会。Win11 的简化右键菜单和命令栏是两套独立开关，ExplorerPatcher 里可以分别控制。想彻底回到 Win10 手感，需要同时调整右键菜单选项。</p>
+<p><strong>ExplorerPatcher 出问题怎么卸载恢复？</strong></p>
+<p>优先走工具自带设置里的还原选项恢复默认界面，不行则从控制面板「程序和功能」里的独立条目卸载。不要手工删 DLL，容易留下悬空的加载项注册导致开机外壳加载失败。</p>
+<h2 id="相关阅读"><a href="#相关阅读" class="headerlink" title="相关阅读"></a>相关阅读</h2><ul>
+<li><a href="/posts/9edc9d2f/">RyTuneX：免费无广告的 Win10&#x2F;11 优化神器，老电脑重获新生</a> —— RyTuneX v1.5.1：专为 Win10&#x2F;11 打造的系统优化工具…</li>
+<li><a href="/posts/280f3350/">Win11 右键菜单加「用 VS Code 打开」：3 步搞定</a></li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://macin.top">Geek</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://macin.top/posts/3b466a9d/">https://macin.top/posts/3b466a9d/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="external nofollow noreferrer" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://macin.top" target="_blank">极客的赛博空间 | AI、工具、资源、技术</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E7%B3%BB%E7%BB%9F%E4%BC%98%E5%8C%96/">系统优化</a><a class="post-meta__tags" href="/tags/Windows/">Windows</a></div><div class="post-share"><div class="addtoany"><div class="a2a_kit a2a_kit_size_32 a2a_default_style"><a class="a2a_button_facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook"></a><a class="a2a_button_x" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="x"></a><a class="a2a_button_wechat" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="wechat"></a><a class="a2a_button_sina_weibo" href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F&amp;title=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP" target="_blank" rel="noopener nofollow" aria-label="sina_weibo"></a><a class="a2a_button_facebook_messenger" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook_messenger"></a><a class="a2a_button_email" href="mailto:?subject=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP&amp;body=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="email"></a><a class="a2a_button_copy_link" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="copy_link"></a><a class="a2a_dd" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="More sharing options"></a></div></div><script>(function () {
+  var loaded = false;
+  function loadA2A() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://static.addtoany.com/menu/page.js';
+    document.head.appendChild(s);
+  }
+  ['scroll', 'touchstart'].forEach(function (e) {
+    window.addEventListener(e, loadA2A, { once: true, passive: true });
+  });
+})();</script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/38722db3/" title="Win10/11 系统优化大师--Windows Manager，v2.2.2 新版本"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/38722db3.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Win10/11 系统优化大师--Windows Manager，v2.2.2 新版本</div></div><div class="info-2"><div class="info-item-1">Windows Manager v2.2.2 绿色单文件便携版：集 Win10/11 优化功能于一身，40 多个实用程序优化、调整、清理系统，体积小巧即开即用。</div></div></div></a><a class="pagination-related" href="/posts/ceea1630/" title="驱动 ZC：免注册免登录，驱动下载不限速"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/ceea1630.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">驱动 ZC：免注册免登录，驱动下载不限速</div></div><div class="info-2"><div class="info-item-1">电脑断网装不上网卡驱动时，驱动 ZC 能救急：免注册免登录、下载不限速，自带网卡驱动，打开即检测硬件并匹配驱动，支持一键安装，文内附夸克、百度、迅雷三个下载地址。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/38722db3/" title="Win10&#x2F;11 系统优化大师--Windows Manager，v2.2.2 新版本"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/38722db3.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-12-07</div><div class="info-item-2">Win10&#x2F;11 系统优化大师--Windows Manager，v2.2.2 新版本</div></div><div class="info-2"><div class="info-item-1">Windows Manager v2.2.2 绿色单文件便携版：集 Win10/11 优化功能于一身，40 多个实用程序优化、调整、清理系统，体积小巧即开即用。</div></div></div></a><a class="pagination-related" href="/posts/fd13fc45/" title="Windows 11 磁盘深度清理指南：七步释放百余 GB 空间"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/fd13fc45.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-06</div><div class="info-item-2">Windows 11 磁盘深度清理指南：七步释放百余 GB 空间</div></div><div class="info-2"><div class="info-item-1">Windows 11 磁盘深度清理指南：七步释放百余 GB 空间，清理回收站缓存、用 WizTree 找空间大户、Geek Uninstaller 卸载残留，C 盘爆红不再愁。</div></div></div></a><a class="pagination-related" href="/posts/e343dc0b/" title="Defender Remover：彻底删除 Windows 8-11 的 Defender"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/e343dc0b.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-09-06</div><div class="info-item-2">Defender Remover：彻底删除 Windows 8-11 的 Defender</div></div><div class="info-2"><div class="info-item-1">Defender Remover / Disabler：彻底删除 Windows 8-11 中的 Windows Defender 及安全组件（VBS、SmartScreen 等），运行前建议创建系统还原点以防误操作。</div></div></div></a><a class="pagination-related" href="/posts/c135565e/" title="windows 注册表增强工具"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/c135565e.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-07-27</div><div class="info-item-2">windows 注册表增强工具</div></div><div class="info-2"><div class="info-item-1">Windows 注册表增强工具：比系统自带 regedit 更方便好用，配合专业卸载工具自动检测并删除软件残留与注册表信息。</div></div></div></a><a class="pagination-related" href="/posts/3d8e536e/" title="RogueCleaner 流氓软件克星：扫描和清理 Windows 流氓右键菜单"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/3d8e536e.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-08-17</div><div class="info-item-2">RogueCleaner 流氓软件克星：扫描和清理 Windows 流氓右键菜单</div></div><div class="info-2"><div class="info-item-1">RogueCleaner 流氓软件克星：扫描并清理 Windows 右键菜单、开机自启、后台服务、计划任务、浏览器插件与文件关联残留，不误删正常使用的程序。</div></div></div></a><a class="pagination-related" href="/posts/9edc9d2f/" title="RyTuneX：免费无广告的 Win10&#x2F;11 优化神器，老电脑重获新生"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/9edc9d2f.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-10-29</div><div class="info-item-2">RyTuneX：免费无广告的 Win10&#x2F;11 优化神器，老电脑重获新生</div></div><div class="info-2"><div class="info-item-1">RyTuneX v1.5.1：专为 Win10/11 打造的系统优化工具，WinUI 3 框架，一键性能调整禁用 Superfetch 等，阻止遥测数据收集加强隐私保护，免费无广告。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Geek</div><div class="author-info-description">分享 AI 应用、Web3 趋势、VPS 搭建、计算机软硬件及网络技术教程，提供高质量的技术干货。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><a id="card-info-btn" href="/atom.xml"><i class="fa-solid fa-rss"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://t.me/geekchatroom" rel="external nofollow noreferrer" target="_blank" title="Telegram"><i class="fa-brands fa-telegram" style="color: #0088cc;"></i></a><a class="social-icon" href="https://www.facebook.com/Geek-Page-104853555514498" rel="external nofollow noreferrer" target="_blank" title="Facebook"><i class="fa-brands fa-facebook" style="color: #1877F2;"></i></a><a class="social-icon" href="https://www.instagram.com/geek_ig" rel="external nofollow noreferrer" target="_blank" title="Instagram"><i class="fa-brands fa-instagram" style="color: #E4405F;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">联系方式：alpineba@gmail.com</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E4%BB%8B%E7%BB%8D"><span class="toc-number">1.</span> <span class="toc-text">使用介绍</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-number">2.</span> <span class="toc-text">总结</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E7%90%86%E8%A7%A3%E3%80%8CWindows-11-%E5%91%BD%E4%BB%A4%E6%A0%8F%E3%80%8D%E5%88%B0%E5%BA%95%E6%98%AF%E4%BB%80%E4%B9%88"><span class="toc-number">3.</span> <span class="toc-text">先理解「Windows 11 命令栏」到底是什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AE%BE%E7%BD%AE%E9%A1%B9%E6%80%8E%E4%B9%88%E9%80%89%EF%BC%9AWin10-%E5%91%BD%E4%BB%A4%E6%A0%8F%E4%B8%8E-Win7-%E5%91%BD%E4%BB%A4%E6%A0%8F"><span class="toc-number">4.</span> <span class="toc-text">设置项怎么选：Win10 命令栏与 Win7 命令栏</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%80%BC%E5%BE%97%E7%94%A8%EF%BC%8C%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E8%AF%A5%E7%BB%95%E5%BC%80"><span class="toc-number">5.</span> <span class="toc-text">什么时候值得用，什么时候该绕开</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E6%96%B9%E5%BC%8F%E4%B8%8E%E3%80%8C%E8%87%AA%E5%8A%A8%E7%94%9F%E6%95%88%E3%80%8D%E8%83%8C%E5%90%8E%E7%9A%84%E6%9C%BA%E5%88%B6"><span class="toc-number">6.</span> <span class="toc-text">安装方式与「自动生效」背后的机制</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%91%BD%E4%BB%A4%E6%A0%8F%E5%9B%9E%E9%80%80%E4%B8%8E%E6%A0%87%E7%AD%BE%E9%A1%B5%E3%80%81%E5%8F%B3%E9%94%AE%E8%8F%9C%E5%8D%95%E7%9A%84%E7%9B%B8%E4%BA%92%E5%BD%B1%E5%93%8D"><span class="toc-number">7.</span> <span class="toc-text">命令栏回退与标签页、右键菜单的相互影响</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%89%88%E6%9C%AC%E9%80%82%E9%85%8D%E4%B8%8E%E6%95%85%E9%9A%9C%E6%81%A2%E5%A4%8D%E7%9A%84%E7%A8%B3%E5%A6%A5%E5%81%9A%E6%B3%95"><span class="toc-number">8.</span> <span class="toc-text">版本适配与故障恢复的稳妥做法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">9.</span> <span class="toc-text">常见问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E9%98%85%E8%AF%BB"><span class="toc-number">10.</span> <span class="toc-text">相关阅读</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/e24b1291.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"/></a><div class="content"><a class="title" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款">德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款</a><time datetime="2026-12-08T23:32:09.000Z" title="发表于 2026-12-09 07:32:09">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/016a1f64.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"/></a><div class="content"><a class="title" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操">Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操</a><time datetime="2026-12-08T23:30:36.000Z" title="发表于 2026-12-09 07:30:36">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/109752f5.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"/></a><div class="content"><a class="title" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比">用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比</a><time datetime="2026-12-08T23:30:19.000Z" title="发表于 2026-12-09 07:30:19">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/927e6804.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"/></a><div class="content"><a class="title" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手">zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手</a><time datetime="2026-12-08T00:42:13.000Z" title="发表于 2026-12-08 08:42:13">2026-12-08</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/88679ac0.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"/></a><div class="content"><a class="title" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用">阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用</a><time datetime="2026-12-08T00:41:39.000Z" title="发表于 2026-12-08 08:41:39">2026-12-08</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=19ac06ea"></script><script src="/js/main.js?v=0aaeb0d0"></script><script defer src="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.umd.js?v=6.1.14"></script><script src="/pluginsSrc/instant.page/instantpage.js?v=5.2.0" type="module"></script><script src="/pluginsSrc/vanilla-lazyload/dist/lazyload.iife.min.js?v=19.1.3"></script><script src="/pluginsSrc/node-snackbar/dist/snackbar.min.js?v=0.1.16"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://comments.macin.top',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://comments.macin.top',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !false) {
+    // 自己实现评论区懒加载。
+    // twikoo.all.min.js 有 209KB，评论区却在页面最底部，绝大多数读者
+    // 根本滚不到——首屏就拉这 209KB 纯属浪费带宽，在国内网络下能拖慢
+    // 好几秒。主题自带的 btf.loadComment 在这里不可用：它用
+    // IntersectionObserver 观察 #twikoo-wrap，回调始终不来，评论区
+    // 永远空白（_config.butterfly.yml 里那句注释就是这事的记录）。
+    //
+    // 这里 IO + scroll 双保险：IO 负责正常情况，scroll 兜底（有些环境
+    // IO 不触发），再加一次立即检查（短文章评论区可能一开始就在视口内）。
+    const wrap = document.getElementById('twikoo-wrap')
+    if (!wrap) { loadTwikoo(); return }
+
+    let fired = false
+    const io = 'IntersectionObserver' in window
+      ? new IntersectionObserver(entries => {
+          if (entries.some(e => e.isIntersecting)) fire()
+        }, { rootMargin: '900px 0px' })
+      : null
+
+    function cleanup() {
+      if (io) io.disconnect()
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+    function fire() {
+      if (fired) return
+      fired = true
+      cleanup()
+      loadTwikoo()
+    }
+    function check() {
+      // 提前 900px 预加载，读者滚到时基本已经就绪
+      if (wrap.getBoundingClientRect().top < window.innerHeight + 900) fire()
+    }
+
+    if (io) io.observe(wrap)
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check, { passive: true })
+    check()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><script>window.newestComments = {
+  changeContent: content => {
+    if (content === '') return content
+
+    content = content.replace(/<img.*?src="(.*?)"?[^\>]+>/ig, '[图片]') // replace image link
+    content = content.replace(/<a[^>]+?href=["']?([^"']+)["']?[^>]*>([^<]+)<\/a>/gi, '[链接]') // replace url
+    content = content.replace(/<pre><code>.*?<\/pre>/gi, '[代码]') // replace code
+    content = content.replace(/<code>.*?<\/code>/gi, '[代码]') // replace code
+    content = content.replace(/<[^>]+>/g, "") // remove html tag
+
+    if (content.length > 150) {
+      content = content.substring(0, 150) + '...'
+    }
+    return content
+  },
+
+  generateHtml: (array, ele) => {
+    let result = ''
+
+    if (array.length) {
+      for (let i = 0; i < array.length; i++) {
+        result += '<div class="aside-list-item">'
+
+        if (true && array[i].avatar) {
+          const imgAttr = 'data-lazy-src'
+          const lazyloadNative = ''
+          result += `<a href="${array[i].url}" class="thumbnail"><img ${imgAttr}="${array[i].avatar}" alt="${array[i].nick}" ${lazyloadNative}></a>`
+        }
+
+        result += `<div class="content">
+        <a class="comment" href="${array[i].url}" title="${array[i].content}">${array[i].content}</a>
+        <div class="name"><span>${array[i].nick} / </span><time datetime="${array[i].date}">${btf.diffDate(array[i].date, true)}</time></div>
+        </div></div>`
+      }
+    } else {
+      result += '暂无评论'
+    }
+
+    ele.innerHTML = result
+    window.lazyLoadInstance && window.lazyLoadInstance.update()
+    window.pjax && window.pjax.refresh(ele)
+  },
+
+  newestCommentInit: (name, getComment) => {
+    const $dom = document.querySelector('#card-newest-comments .aside-list')
+    if ($dom) {
+      const data = btf.saveToLocal.get(name)
+      if (data) {
+        newestComments.generateHtml(JSON.parse(data), $dom)
+      } else {
+        getComment($dom)
+      }
+    }
+  },
+
+  run: (name, getComment) => {
+    newestComments.newestCommentInit(name, getComment)
+    btf.addGlobalFn('pjaxComplete', () => newestComments.newestCommentInit(name, getComment), name)
+  }
+}</script><script>// 侧边栏最新评论：卡片进入视口才拉 twikoo（省掉首页 209KB 首屏流量）
+const startNewest = () => {
+  const keyName = 'twikoo-newest-comments'
+  const { changeContent, generateHtml, run } = window.newestComments
+
+  const getComment = ele => {
+    const runTwikoo = () => {
+      twikoo.getRecentComments({
+        envId: 'https://comments.macin.top',
+        region: '',
+        pageSize: 3,
+        includeReply: true
+      }).then(res => {
+        const twikooArray = res.map(e => {
+          return {
+            'content': changeContent(e.comment),
+            'avatar': e.avatar,
+            'nick': e.nick,
+            'url': e.url + '#' + e.id,
+            'date': new Date(e.created).toISOString()
+          }
+        })
+
+        btf.saveToLocal.set(keyName, JSON.stringify(twikooArray), 10/(60*24))
+        generateHtml(twikooArray, ele)
+      }).catch(err => {
+        console.error(err)
+        ele.textContent= "无法获取评论，请确认相关配置是否正确"
+      })
+    }
+
+    if (typeof twikoo === 'object') {
+      runTwikoo()
+    } else {
+      btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(runTwikoo)
+    }
+  }
+
+  run(keyName, getComment)
+}
+
+const _card = document.getElementById('card-newest-comments')
+if (_card && 'IntersectionObserver' in window) {
+  const _io = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)) { _io.disconnect(); startNewest() }
+  }, { rootMargin: '300px' })
+  _io.observe(_card)
+} else {
+  window.addEventListener('load', startNewest, { once: true })
+}</script><script defer src="/js/redirecturl.js?v=3388538c"></script><script defer src="/js/read-experience.js?v=5d206064"></script><script>
+  (function () {
+    var fired = false;
+    var load = function () {
+      if (fired) return;
+      fired = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7304614629052385';
+      document.head.appendChild(s);
+    };
+    ['scroll', 'click', 'touchstart'].forEach(function (e) {
+      window.addEventListener(e, load, { once: true, passive: true });
+    });
+    setTimeout(load, 7000);
+  })();
+</script>
+<script src="/pluginsSrc/pjax/pjax.min.js?v=0.2.8" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([data-fancybox]):not([href="/music/"]):not([href="/no-pjax/"])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || ''
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
+    }
+  })
+})</script><script async data-pjax src="/js/busuanzi-self.js?v=f085b1d0"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script defer src="/js/search/local-search.js?v=80cde620"></script></div></div><script async>window.onload=function(){var a=document.createElement('script'),b=document.getElementsByTagName('script')[0];a.type='text/javascript',a.async=!0,a.src='/sw-register.js?v='+Date.now(),b.parentNode.insertBefore(a,b)};</script></body></html>

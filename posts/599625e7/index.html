@@ -1,0 +1,712 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>omv NUT 插件配置 UPS 后备电源指南（各型号通用解决方案） | 极客的赛博空间 | AI、工具、资源、技术</title><meta name="author" content="Geek"><meta name="copyright" content="Geek"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="OMV NUT 插件配置 UPS 后备电源指南：断电时自动关闭 NAS 保护硬盘，driver 默认 usbhid-ups，各型号通用解决方案。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="omv NUT 插件配置 UPS 后备电源指南（各型号通用解决方案）">
+<meta property="og:url" content="https://macin.top/posts/599625e7/">
+<meta property="og:site_name" content="极客的赛博空间 | AI、工具、资源、技术">
+<meta property="og:description" content="OMV NUT 插件配置 UPS 后备电源指南：断电时自动关闭 NAS 保护硬盘，driver 默认 usbhid-ups，各型号通用解决方案。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://macin.top/img/covers/599625e7.webp">
+<meta property="article:published_time" content="2025-08-27T09:38:16.000Z">
+<meta property="article:modified_time" content="2026-12-10T00:43:04.000Z">
+<meta property="article:author" content="Geek">
+<meta property="article:tag" content="NAS">
+<meta property="article:tag" content="插件">
+<meta property="article:tag" content="教程">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://macin.top/img/covers/599625e7.webp"><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "omv NUT 插件配置 UPS 后备电源指南（各型号通用解决方案）",
+  "url": "https://macin.top/posts/599625e7/",
+  "image": "https://macin.top/img/covers/599625e7.webp",
+  "datePublished": "2025-08-27T09:38:16.000Z",
+  "dateModified": "2026-12-10T00:43:04.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Geek",
+      "url": "https://macin.top"
+    }
+  ],
+  "description": "OMV NUT 插件配置 UPS 后备电源指南：断电时自动关闭 NAS 保护硬盘，driver 默认 usbhid-ups，各型号通用解决方案。",
+  "inLanguage": "zh-CN",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://macin.top/posts/599625e7/"
+  },
+  "isPartOf": {
+    "@type": "Blog",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://macin.top/img/avatar.png"
+    }
+  },
+  "wordCount": 3738,
+  "timeRequired": "PT9M",
+  "keywords": "教程,NAS,插件",
+  "articleSection": "nas"
+}
+</script><link rel="shortcut icon" href="/img/ast.webp"><link rel="canonical" href="https://macin.top/posts/599625e7/"><link rel="preload" as="image" href="/img/covers/599625e7.webp" fetchpriority="high"/><link rel="stylesheet" href="/css/index.css?v=c12dae1f"><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1"></noscript><link rel="stylesheet" href="/pluginsSrc/node-snackbar/dist/snackbar.min.css?v=0.1.16" media="print" onload="this.media='all'"><link rel="stylesheet" href="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.css?v=6.1.14" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.json","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":10},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":false,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: '/pluginsSrc/@egjs/infinitegrid/dist/infinitegrid.min.js?v=4.13.0',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: true,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'omv NUT 插件配置 UPS 后备电源指南（各型号通用解决方案）',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="preload" as="image" href="/img/astronaut.webp" fetchpriority="high"><link rel="stylesheet" href="/css/hebing.css?v=cb851be8"><script defer fetchpriority="low" data-domain="macin.top" src="https://pl.2020620.xyz/js/script.tagged-events.outbound-links.js"></script><script defer src="/js/affiliate-track.js?v=17f9574f"></script><script defer src="/js/google-funding-choices.js?v=07bc93c5"></script><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><link rel="dns-prefetch" href="https://comments.macin.top"><link rel="preconnect" href="https://comments.macin.top" crossorigin><script>
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://fundingchoicesmessages.google.com/i/pub-7304614629052385?ers=1';
+      document.head.appendChild(s);
+    };
+    // 首次交互立刻加载；否则 6 秒后再拉（不参与首屏，也不拖慢 load）
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 6000);
+  })();
+</script>
+<script>
+  (function() {
+    function signalGooglefcPresent() {
+      if (!window.frames['googlefcPresent']) {
+        if (document.body) {
+          const iframe = document.createElement('iframe');
+          iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px; display: none;';
+          iframe.name = 'googlefcPresent';
+          document.body.appendChild(iframe);
+        } else {
+          setTimeout(signalGooglefcPresent, 0);
+        }
+      }
+    }
+    signalGooglefcPresent();
+  })();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HVDT2NRNTQ');
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-HVDT2NRNTQ';
+      document.head.appendChild(s);
+    };
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 5000);
+  })();
+</script>
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/atom+xml">
+<link rel="alternate" href="/rss2.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/rss+xml">
+<meta name="keywords" content="教程,NAS,插件">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "驱动配置指令里的 driver 该填什么？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "默认值是 usbhid-ups。具体型号可到 Network UPS Tools 官网的 Devices Dumps Library 查 Supported devices 清单，按厂商找到对应条目。例如 APC BK650CH 表中 driver.name 是 newhidups，但新版本中已被 usbhid-ups 替代。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "官网查不到我的 UPS 型号怎么办？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不代表不能用。可查阅 nutupsdrv 手册中列出的 Drivers，逐个尝试，判断依据是驱动能否正常启动并输出变量，而不是型号名是否匹配。USB 接口的 UPS 大多落在 usbhid-ups 这一族驱动下。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "UPS 变量列表为空是什么原因？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "OMV 的 UPS 页面只反映配置是否写入，不保证驱动加载成功。变量为空往往不是驱动选错，而是 ups.conf 有语法问题或设备被占用。用 SSH 登录执行 upsc ，驱动没起来会报 Error: Connection failure，再看系统日志里 nut 相关报错行。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "驱动名拼错会在 Web 界面报错吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不会。NUT 的驱动名区分大小写，且必须是 nutupsdrv 手册里列出的名字，拼错时驱动会直接退出，日志里给出 Unknown driver 之类的提示，Web 界面不报错。所以先在手册里确认名字再填，比反复点保存更省事。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "NUT 是分层的",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "驱动负责通讯并暴露变量，upsmon 负责根据变量判断何时触发关机。OMV 的 UPS 页面里另有与关机相关的选项，包括断电后等待多久关机、电池低电量时是否关机、关机前是否发送通知等，这些值决定「什么时候动手」。"
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://macin.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "os / nas",
+      "item": "https://macin.top/categories/os/nas/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "omv NUT 插件配置 UPS 后备电源指南（各型号通用解决方案）",
+      "item": "https://macin.top/posts/599625e7/"
+    }
+  ]
+}
+</script>
+</head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/astronaut.webp);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/covers/599625e7.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">极客的赛博空间 | AI、工具、资源、技术</span></a><a class="nav-page-title" href="/"><span class="site-name">omv NUT 插件配置 UPS 后备电源指南（各型号通用解决方案）</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">omv NUT 插件配置 UPS 后备电源指南（各型号通用解决方案）</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-10T00:43:04.000Z" title="更新于 2026-12-10 08:43:04">2026-12-10</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/os/">os</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/os/nas/">nas</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2.5k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>8分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span><span class="post-meta-separator">|</span><span class="post-meta-commentcount"><i class="far fa-comments fa-fw post-meta-icon"></i><span class="post-meta-label">评论数:</span><a href="/posts/599625e7/#post-comment" aria-label="评论数"><span id="twikoo-count"><i class="fa-solid fa-spinner fa-spin"></i></span></a></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;本文已发布&quot;,&quot;messageNext&quot;:&quot;天，部分软件/网盘链接可能失效，请以最新评论或作者更新为准。&quot;,&quot;postUpdate&quot;:&quot;2026-12-10 08:43:04&quot;}" hidden></div><h2 id="引言"><a href="#引言" class="headerlink" title="引言"></a>引言</h2><p>对于任何一位NAS的建设和使用者来说，都不希望因为突如其来的断电损坏掉自己的硬盘和数据。我的NAS搭建在寝室环境下，经常面临断电威胁，在提心吊胆的开了几天后，还是决定入手一台UPS来解决问题。</p>
+<p>由于经常不在寝室，所以我希望UPS可以与NAS沟通，在断电发生时自行关闭电源，因此需要购入一台支持通讯协议的UPS。经过淘宝和咸鱼的查询，市面上常见的UPS例如APC、山特、雷迪斯等都明确写到了支持群晖系统，但对OMV等系统的支持性未知；而OMV利用NUT插件进行UPS监控的资料少的可怜，而且只提到了针对APC特定型号的一种解决方案，难以广泛应用。</p>
+<p>在下文中，我将以APC BK650CH为例，介绍APC和其他公司产品利用OMV的NUT插件配置UPS后备电源通讯的具体方法。</p>
+<h2 id="安装NUT插件"><a href="#安装NUT插件" class="headerlink" title="安装NUT插件"></a>安装NUT插件</h2><ol>
+<li>在OMV的 <strong>系统-&gt;插件</strong> 中 找到 <strong>openmediavault-nut</strong> 插件，勾选 <strong>复选框</strong> 并点击上方 <strong>安装</strong> 按钮。</li>
+</ol>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/omv/34.webp" alt="omv NUT 插件配置 UPS 配图 1" width="1428" height="738" loading="lazy" decoding="async"></p>
+<ol start="2">
+<li>等待安装结束，刷新页面即可看到在 <strong>服务</strong> 选项卡中出现了 <strong>UPS</strong> 一项。</li>
+</ol>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/omv/35.webp" alt="omv NUT 插件配置 UPS 配图 2" width="1008" height="509" loading="lazy" decoding="async"></p>
+<h2 id="配置UPS驱动程序"><a href="#配置UPS驱动程序" class="headerlink" title="配置UPS驱动程序"></a>配置UPS驱动程序</h2><p>这是本教程的重点内容，当我们进入 <strong>服务-&gt;UPS</strong> 选项卡后，可以看到 <strong>常规设置</strong> 中有 <strong>驱动配置指令</strong> 一项：</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/omv/36.webp" alt="omv NUT 插件配置 UPS 配图 3" width="711" height="133" loading="lazy" decoding="async"></p>
+<p>驱动配置指令的第一项是 driver，一般而言默认值是 usbhid-ups。很多小伙伴在这里就不知道怎么修改了，事实上Network UPS Tools官网有一个详细的清单，也就是 <strong>Devices Dumps Library</strong>：</p>
+<p><a target="_blank" rel="noopener external nofollow noreferrer" href="https://networkupstools.org/ddl/index.html#_supported_devices">Devices Dumps Librarynetworkupstools.org&#x2F;ddl&#x2F;index.html#_supported_devices</a></p>
+<p>清单中 <strong>Supported devices</strong> 列举了NUT支持的驱动程序。例如我们的设备是 <strong>APC 公司的BK650CH</strong>，即可在APC中查找：</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/omv/37.webp" alt="omv NUT 插件配置 UPS 配图 4" width="336" height="181" loading="lazy" decoding="async"></p>
+<p><strong>官网为我们的设备提供了一个示例的配置文件表：</strong></p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/omv/38.webp" alt="omv NUT 插件配置 UPS 配图 5" width="651" height="488" loading="lazy" decoding="async"></p>
+<p>在这个表里我们可以看到对应的 <strong>driver.name</strong> 是 <strong>newhidups</strong>，但在新版本中，newhidups已经被 <strong>usbhid-ups</strong> 替代了。</p>
+<p><strong>下面我们把APC BK650CH配置完，我希望在电池电量耗尽前，安全的关闭我的NAS：</strong></p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/omv/39.webp" alt="omv NUT 插件配置 UPS 配图 6" width="734" height="587" loading="lazy" decoding="async"></p>
+<p>接下来我们验证是否配置正确。点击 <strong>保存</strong> 后，我们进入 <strong>诊断-&gt;服务-&gt;UPS选项卡</strong>，查看变量：</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/omv/40.webp" alt="omv NUT 插件配置 UPS 配图 7" width="294" height="366" loading="lazy" decoding="async"></p>
+<p>如果驱动程序选择无误，这里将列出你的UPS信息，比如电量和型号等。当然你也可以查看UPS的实时电压等情况：</p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/omv/41.webp" alt="omv NUT 插件配置 UPS 配图 8" width="629" height="359" loading="lazy" decoding="async"></p>
+<h2 id="配置UPS驱动程序（通用方案）"><a href="#配置UPS驱动程序（通用方案）" class="headerlink" title="配置UPS驱动程序（通用方案）"></a>配置UPS驱动程序（通用方案）</h2><p><strong>但是！有些UPS的型号没有录入官网，那是不是意味着就不支持了呢？也不是的。<strong>我们以 <strong>雷迪斯LADS</strong> 的 <strong>H1000M UPS</strong> 为例</strong>，<strong>说明一下如何</strong>手动寻找</strong>对应的<strong>driver.name</strong> ：</p>
+<p>我们知道，在NUT插件中，nutupsdrv是一个<strong>统一的NUT驱动通用手册（generic manual for unified NUT drivers，原谅我翻译的很差），</strong>我们可以在其文档中找到其支持的Drivers：</p>
+<p><a target="_blank" rel="noopener external nofollow noreferrer" href="https://networkupstools.org/docs/man/nutupsdrv.html">NUTUPSDRV(8)networkupstools.org&#x2F;docs&#x2F;man&#x2F;nutupsdrv.html</a></p>
+<p><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/omv/42.webp" alt="omv NUT 插件配置 UPS 配图 9" width="839" height="129" loading="lazy" decoding="async"></p>
+<h2 id="读懂驱动配置指令里那几个参数"><a href="#读懂驱动配置指令里那几个参数" class="headerlink" title="读懂驱动配置指令里那几个参数"></a>读懂驱动配置指令里那几个参数</h2><p>OMV 的 <strong>驱动配置指令</strong> 最终会写进 NUT 的 <code>ups.conf</code>，格式是 <code>[设备名]</code> 加若干 <code>键=值</code>。除了 driver，常见的键还有 <code>port</code>、<code>desc</code>、<code>pollinterval</code>。<code>port</code> 对 USB 设备通常写 <code>auto</code>，让 NUT 自己枚举 <code>/dev/usb/hiddev*</code> 或 libusb 设备；如果主机上挂了不止一台 UPS，写死端口或加 <code>vendorid</code>&#x2F;<code>productid</code> 能避免抢错设备。<code>desc</code> 只是备注，出现在 <code>upsc</code> 输出的 <code>ups.description</code> 里，多机时方便辨认。<code>pollinterval</code> 是驱动轮询设备状态的秒数，默认值对大多数场景够用，调太小会增加 USB 通讯负担，调太大则断电后状态上报变迟钝。</p>
+<p>改完配置先点保存，再确认驱动进程真的起来了。OMV 的 UPS 页面只反映配置是否写入，不保证驱动加载成功，所以 <strong>诊断-&gt;服务-&gt;UPS</strong> 里变量列表为空，往往不是驱动选错，而是 <code>ups.conf</code> 有语法问题或设备被占用。此时用 SSH 登录，<code>upsc &lt;设备名&gt;</code> 能直接看到驱动回报的变量；驱动没起来则报 <code>Error: Connection failure</code>，需要去看系统日志里 nut 相关的报错行。</p>
+<p>一个容易忽略的点：NUT 的驱动名区分大小写，且必须是 <code>nutupsdrv</code> 手册里列出的名字，拼错时驱动会直接退出，日志里给出 <code>Unknown driver</code> 之类的提示，而不是在 Web 界面上报错。所以先在手册里确认名字，再填进配置指令，比反复点保存更省事。</p>
+<h2 id="驱动认得出设备，不代表关机逻辑就配好了"><a href="#驱动认得出设备，不代表关机逻辑就配好了" class="headerlink" title="驱动认得出设备，不代表关机逻辑就配好了"></a>驱动认得出设备，不代表关机逻辑就配好了</h2><p>NUT 是分层的：驱动负责和 UPS 通讯并把变量暴露出来，<code>upsmon</code> 负责根据变量判断何时触发关机。OMV 的 UPS 页面里，驱动配置之外还有一组与关机相关的选项，包括断电后等待多久关机、电池低电量时是否关机、关机前是否发送通知等。这些值决定了「什么时候动手」，而不是「能不能通讯」。</p>
+<p>理解变量的含义有助于判断配置是否合理。<code>battery.charge</code> 是剩余电量百分比，<code>battery.runtime</code> 是预估可支撑秒数，<code>ups.status</code> 则是状态字符串，断电时会出现 <code>OB</code>（on battery），电量偏低时叠加 <code>LB</code>（low battery）。关机策略本质上是围绕 <code>OB</code> 和 <code>LB</code> 两个标志做判断：只认 <code>LB</code> 意味着要等电量真正见底才关，风险是某些 UPS 的 <code>LB</code> 报得偏晚；只设定时关机则不依赖 UPS 上报，但要留足系统关机本身的时间。</p>
+<p>如果希望 NAS 在断电后自动恢复，还要注意 UPS 自身的供电行为。部分 UPS 在市电恢复后不会立刻给输出口上电，需要按电源键唤醒，这种情况下 NAS 的 BIOS 里把「来电自启」打开也没用，得靠 UPS 的设置或手动干预。选型时把这一条和通讯协议支持放在同等位置看待，比事后补救省心。</p>
+<h2 id="找不到型号时的排查顺序"><a href="#找不到型号时的排查顺序" class="headerlink" title="找不到型号时的排查顺序"></a>找不到型号时的排查顺序</h2><p>官网 DDL 里没有对应条目，并不等于不能用。先按 <code>nutupsdrv</code> 手册里列出的驱动逐个尝试，判断依据是驱动能否正常启动并输出变量，而不是型号名是否匹配。USB 接口的 UPS 大多落在 <code>usbhid-ups</code> 这一族驱动下；串口设备则要看 <code>port</code> 是否指向正确的 <code>/dev/ttyS*</code>，串口线序不对也会导致驱动起来了但读不到数据。</p>
+<p>如果所有驱动都起不来，问题可能出在权限或内核模块层面：普通用户无权访问 USB HID 设备时，驱动会报权限错误，需要确认运行 NUT 的用户属于相应设备组；某些 UPS 使用非标准的 HID 描述符，会被内核识别成其他设备类型，此时 <code>lsusb</code> 能看到设备但 NUT 拿不到数据。这类情况在日志里通常表现为驱动反复重连。</p>
+<p>还有一条务实的路径：向 DDL 提交设备信息。NUT 项目接受用户提交的 <code>upsc</code> 变量转储，用来补充设备库，这也是社区里新机型被支持的主要来源。提交前先在能通讯的驱动下把变量完整导出，比只写型号名有用得多。至于完全没有通讯口的 UPS，NUT 无从介入，只能依靠 NAS 自身的定时关机或外部断电检测手段，这属于另一类方案，不能指望插件解决。</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><p><strong>OMV 的 UPS 插件在哪里安装？</strong></p>
+<p>在 OMV 的 <strong>系统-&gt;插件</strong> 中找到 <strong>openmediavault-nut</strong> 插件，勾选复选框并点击上方 <strong>安装</strong> 按钮。安装结束刷新页面，<strong>服务</strong> 选项卡中就会出现 <strong>UPS</strong> 一项。</p>
+<p><strong>驱动配置指令里的 driver 该填什么？</strong></p>
+<p>默认值是 usbhid-ups。具体型号可到 Network UPS Tools 官网的 <strong>Devices Dumps Library</strong> 查 <strong>Supported devices</strong> 清单，按厂商找到对应条目。例如 APC BK650CH 表中 driver.name 是 newhidups，但新版本中已被 usbhid-ups 替代。</p>
+<p><strong>官网查不到我的 UPS 型号怎么办？</strong></p>
+<p>不代表不能用。可查阅 nutupsdrv 手册中列出的 Drivers，逐个尝试，判断依据是驱动能否正常启动并输出变量，而不是型号名是否匹配。USB 接口的 UPS 大多落在 usbhid-ups 这一族驱动下。</p>
+<p><strong>UPS 变量列表为空是什么原因？</strong></p>
+<p>OMV 的 UPS 页面只反映配置是否写入，不保证驱动加载成功。变量为空往往不是驱动选错，而是 ups.conf 有语法问题或设备被占用。用 SSH 登录执行 <code>upsc &lt;设备名&gt;</code>，驱动没起来会报 <code>Error: Connection failure</code>，再看系统日志里 nut 相关报错行。</p>
+<p><strong>驱动名拼错会在 Web 界面报错吗？</strong></p>
+<p>不会。NUT 的驱动名区分大小写，且必须是 nutupsdrv 手册里列出的名字，拼错时驱动会直接退出，日志里给出 <code>Unknown driver</code> 之类的提示，Web 界面不报错。所以先在手册里确认名字再填，比反复点保存更省事。</p>
+<p><strong>断电后 NAS 自动关机由什么控制？</strong></p>
+<p>NUT 是分层的：驱动负责通讯并暴露变量，upsmon 负责根据变量判断何时触发关机。OMV 的 UPS 页面里另有与关机相关的选项，包括断电后等待多久关机、电池低电量时是否关机、关机前是否发送通知等，这些值决定「什么时候动手」。</p>
+<h2 id="相关阅读"><a href="#相关阅读" class="headerlink" title="相关阅读"></a>相关阅读</h2><ul>
+<li><a href="/posts/c4976f9d/">openmediavault-backup：dd 与 rsync 备份恢复教程</a> —— openmediavault-backup 插件备份与恢复教程：支持 dd…</li>
+<li><a href="/posts/b6ea245f/">UPS，NAS 的好搭档：NAS 实用技巧，避坑指南</a> —— UPS 是 NAS 的好搭档：市电中断时为设备争取关机时间…</li>
+<li><a href="/posts/eaa6444/">fnOS 教程配置 UPS</a> —— fnOS 配置 UPS 教程：0.8.27 起官方支持 UPS…</li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://macin.top">Geek</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://macin.top/posts/599625e7/">https://macin.top/posts/599625e7/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="external nofollow noreferrer" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://macin.top" target="_blank">极客的赛博空间 | AI、工具、资源、技术</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%95%99%E7%A8%8B/">教程</a><a class="post-meta__tags" href="/tags/NAS/">NAS</a><a class="post-meta__tags" href="/tags/%E6%8F%92%E4%BB%B6/">插件</a></div><div class="post-share"><div class="addtoany"><div class="a2a_kit a2a_kit_size_32 a2a_default_style"><a class="a2a_button_facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook"></a><a class="a2a_button_x" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="x"></a><a class="a2a_button_wechat" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="wechat"></a><a class="a2a_button_sina_weibo" href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F&amp;title=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP" target="_blank" rel="noopener nofollow" aria-label="sina_weibo"></a><a class="a2a_button_facebook_messenger" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook_messenger"></a><a class="a2a_button_email" href="mailto:?subject=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP&amp;body=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="email"></a><a class="a2a_button_copy_link" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="copy_link"></a><a class="a2a_dd" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="More sharing options"></a></div></div><script>(function () {
+  var loaded = false;
+  function loadA2A() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://static.addtoany.com/menu/page.js';
+    document.head.appendChild(s);
+  }
+  ['scroll', 'touchstart'].forEach(function (e) {
+    window.addEventListener(e, loadA2A, { once: true, passive: true });
+  });
+})();</script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/e1ccf30d/" title="推荐 10 个磁力下载工具和磁力搜索神器，赶紧收藏（网站+APP）"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/e1ccf30d.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">推荐 10 个磁力下载工具和磁力搜索神器，赶紧收藏（网站+APP）</div></div><div class="info-2"><div class="info-item-1">推荐 10 个磁力下载工具与磁力搜索神器（网站+APP）：快鸟下载等完整版支持 BT 种子与磁力链接、在线提取观看，磁力搜索引擎合集赶紧收藏。</div></div></div></a><a class="pagination-related" href="/posts/e3965a02/" title="Mac 装 Windows 11 免费又简单：VMware Fusion 一步到位"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/e3965a02.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">Mac 装 Windows 11 免费又简单：VMware Fusion 一步到位</div></div><div class="info-2"><div class="info-item-1">如何在 Mac 上安装 Windows 11：VMware Fusion Pro 已免费提供给个人用户，qBittorrent 下载镜像，安装 VMware Tools 实现文件拖拽互传与联网。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/f9be3020/" title="omv7 插件的介绍安装"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/f9be3020.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-03-22</div><div class="info-item-2">omv7 插件的介绍安装</div></div><div class="info-2"><div class="info-item-1">OMV7 插件介绍与安装：扫描日志封禁恶意 IP、磁盘故障告警等系统插件说明，附 NAS 使用前的 IP 端口与密码规划建议。</div></div></div></a><a class="pagination-related" href="/posts/8a963037/" title="Unraid 教程 文件管理"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/8a963037.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-09-11</div><div class="info-item-2">Unraid 教程 文件管理</div></div><div class="info-2"><div class="info-item-1">Unraid 文件管理教程：安装官方 Dynamix File Manager 插件，右上角图标进入文件管理器，开启特权提升权限、Data Path 改为 /mnt/user/ 管理全部文件。</div></div></div></a><a class="pagination-related" href="/posts/1e1a6d45/" title="fnOS 教程 优秀的照片管理工具 - immich"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/1e1a6d45.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-09-11</div><div class="info-item-2">fnOS 教程 优秀的照片管理工具 - immich</div></div><div class="info-2"><div class="info-item-1">fnOS 安装 Immich 照片管理工具教程：成熟的人脸识别、自然语言搜索、支持中文与多账户；飞牛自带相册也完善，无特殊需求可先用自带的。</div></div></div></a><a class="pagination-related" href="/posts/5d8849e/" title="基础篇 | UNRAID 入门设置"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/5d8849e.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-08-28</div><div class="info-item-2">基础篇 | UNRAID 入门设置</div></div><div class="info-2"><div class="info-item-1">UNRAID 入门设置教程：静态 IP 设置（避免 IP 变来变去）、磁盘设置、时间设置与起始页，无密钥可先试用 Unraid，新手必看基础篇。</div></div></div></a><a class="pagination-related" href="/posts/f70642af/" title="Unraid 教程，磁盘阵列和 ZFS"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/f70642af.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-09-11</div><div class="info-item-2">Unraid 教程，磁盘阵列和 ZFS</div></div><div class="info-2"><div class="info-item-1">Unraid 磁盘阵列与 ZFS 教程：6.12 版本新增 ZFS 支持，校验盘写入慢可弃用，有 RAID 需求直接用 ZFS，附阵列配置与数据规划建议。</div></div></div></a><a class="pagination-related" href="/posts/772643e1/" title="fnOS 教程 fnOS 虚拟 iStoreOS 软路由"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/772643e1.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-09-11</div><div class="info-item-2">fnOS 教程 fnOS 虚拟 iStoreOS 软路由</div></div><div class="info-2"><div class="info-item-1">fnOS 虚拟 iStoreOS 软路由教程：飞牛 0.8.36 支持虚拟机与硬件直通，SSH 开启 IOMMU 后多网口机器安装旁路由，注意误操作可能导致系统崩溃。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Geek</div><div class="author-info-description">分享 AI 应用、Web3 趋势、VPS 搭建、计算机软硬件及网络技术教程，提供高质量的技术干货。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><a id="card-info-btn" href="/atom.xml"><i class="fa-solid fa-rss"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://t.me/geekchatroom" rel="external nofollow noreferrer" target="_blank" title="Telegram"><i class="fa-brands fa-telegram" style="color: #0088cc;"></i></a><a class="social-icon" href="https://www.facebook.com/Geek-Page-104853555514498" rel="external nofollow noreferrer" target="_blank" title="Facebook"><i class="fa-brands fa-facebook" style="color: #1877F2;"></i></a><a class="social-icon" href="https://www.instagram.com/geek_ig" rel="external nofollow noreferrer" target="_blank" title="Instagram"><i class="fa-brands fa-instagram" style="color: #E4405F;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">联系方式：alpineba@gmail.com</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%95%E8%A8%80"><span class="toc-number">1.</span> <span class="toc-text">引言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%89%E8%A3%85NUT%E6%8F%92%E4%BB%B6"><span class="toc-number">2.</span> <span class="toc-text">安装NUT插件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%85%8D%E7%BD%AEUPS%E9%A9%B1%E5%8A%A8%E7%A8%8B%E5%BA%8F"><span class="toc-number">3.</span> <span class="toc-text">配置UPS驱动程序</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%85%8D%E7%BD%AEUPS%E9%A9%B1%E5%8A%A8%E7%A8%8B%E5%BA%8F%EF%BC%88%E9%80%9A%E7%94%A8%E6%96%B9%E6%A1%88%EF%BC%89"><span class="toc-number">4.</span> <span class="toc-text">配置UPS驱动程序（通用方案）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%AF%BB%E6%87%82%E9%A9%B1%E5%8A%A8%E9%85%8D%E7%BD%AE%E6%8C%87%E4%BB%A4%E9%87%8C%E9%82%A3%E5%87%A0%E4%B8%AA%E5%8F%82%E6%95%B0"><span class="toc-number">5.</span> <span class="toc-text">读懂驱动配置指令里那几个参数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A9%B1%E5%8A%A8%E8%AE%A4%E5%BE%97%E5%87%BA%E8%AE%BE%E5%A4%87%EF%BC%8C%E4%B8%8D%E4%BB%A3%E8%A1%A8%E5%85%B3%E6%9C%BA%E9%80%BB%E8%BE%91%E5%B0%B1%E9%85%8D%E5%A5%BD%E4%BA%86"><span class="toc-number">6.</span> <span class="toc-text">驱动认得出设备，不代表关机逻辑就配好了</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%89%BE%E4%B8%8D%E5%88%B0%E5%9E%8B%E5%8F%B7%E6%97%B6%E7%9A%84%E6%8E%92%E6%9F%A5%E9%A1%BA%E5%BA%8F"><span class="toc-number">7.</span> <span class="toc-text">找不到型号时的排查顺序</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">8.</span> <span class="toc-text">常见问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E9%98%85%E8%AF%BB"><span class="toc-number">9.</span> <span class="toc-text">相关阅读</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/e24b1291.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"/></a><div class="content"><a class="title" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款">德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款</a><time datetime="2026-12-08T23:32:09.000Z" title="发表于 2026-12-09 07:32:09">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/016a1f64.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"/></a><div class="content"><a class="title" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操">Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操</a><time datetime="2026-12-08T23:30:36.000Z" title="发表于 2026-12-09 07:30:36">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/109752f5.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"/></a><div class="content"><a class="title" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比">用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比</a><time datetime="2026-12-08T23:30:19.000Z" title="发表于 2026-12-09 07:30:19">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/927e6804.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"/></a><div class="content"><a class="title" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手">zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手</a><time datetime="2026-12-08T00:42:13.000Z" title="发表于 2026-12-08 08:42:13">2026-12-08</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/88679ac0.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"/></a><div class="content"><a class="title" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用">阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用</a><time datetime="2026-12-08T00:41:39.000Z" title="发表于 2026-12-08 08:41:39">2026-12-08</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=19ac06ea"></script><script src="/js/main.js?v=0aaeb0d0"></script><script defer src="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.umd.js?v=6.1.14"></script><script src="/pluginsSrc/instant.page/instantpage.js?v=5.2.0" type="module"></script><script src="/pluginsSrc/vanilla-lazyload/dist/lazyload.iife.min.js?v=19.1.3"></script><script src="/pluginsSrc/node-snackbar/dist/snackbar.min.js?v=0.1.16"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://comments.macin.top',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://comments.macin.top',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !false) {
+    // 自己实现评论区懒加载。
+    // twikoo.all.min.js 有 209KB，评论区却在页面最底部，绝大多数读者
+    // 根本滚不到——首屏就拉这 209KB 纯属浪费带宽，在国内网络下能拖慢
+    // 好几秒。主题自带的 btf.loadComment 在这里不可用：它用
+    // IntersectionObserver 观察 #twikoo-wrap，回调始终不来，评论区
+    // 永远空白（_config.butterfly.yml 里那句注释就是这事的记录）。
+    //
+    // 这里 IO + scroll 双保险：IO 负责正常情况，scroll 兜底（有些环境
+    // IO 不触发），再加一次立即检查（短文章评论区可能一开始就在视口内）。
+    const wrap = document.getElementById('twikoo-wrap')
+    if (!wrap) { loadTwikoo(); return }
+
+    let fired = false
+    const io = 'IntersectionObserver' in window
+      ? new IntersectionObserver(entries => {
+          if (entries.some(e => e.isIntersecting)) fire()
+        }, { rootMargin: '900px 0px' })
+      : null
+
+    function cleanup() {
+      if (io) io.disconnect()
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+    function fire() {
+      if (fired) return
+      fired = true
+      cleanup()
+      loadTwikoo()
+    }
+    function check() {
+      // 提前 900px 预加载，读者滚到时基本已经就绪
+      if (wrap.getBoundingClientRect().top < window.innerHeight + 900) fire()
+    }
+
+    if (io) io.observe(wrap)
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check, { passive: true })
+    check()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><script>window.newestComments = {
+  changeContent: content => {
+    if (content === '') return content
+
+    content = content.replace(/<img.*?src="(.*?)"?[^\>]+>/ig, '[图片]') // replace image link
+    content = content.replace(/<a[^>]+?href=["']?([^"']+)["']?[^>]*>([^<]+)<\/a>/gi, '[链接]') // replace url
+    content = content.replace(/<pre><code>.*?<\/pre>/gi, '[代码]') // replace code
+    content = content.replace(/<code>.*?<\/code>/gi, '[代码]') // replace code
+    content = content.replace(/<[^>]+>/g, "") // remove html tag
+
+    if (content.length > 150) {
+      content = content.substring(0, 150) + '...'
+    }
+    return content
+  },
+
+  generateHtml: (array, ele) => {
+    let result = ''
+
+    if (array.length) {
+      for (let i = 0; i < array.length; i++) {
+        result += '<div class="aside-list-item">'
+
+        if (true && array[i].avatar) {
+          const imgAttr = 'data-lazy-src'
+          const lazyloadNative = ''
+          result += `<a href="${array[i].url}" class="thumbnail"><img ${imgAttr}="${array[i].avatar}" alt="${array[i].nick}" ${lazyloadNative}></a>`
+        }
+
+        result += `<div class="content">
+        <a class="comment" href="${array[i].url}" title="${array[i].content}">${array[i].content}</a>
+        <div class="name"><span>${array[i].nick} / </span><time datetime="${array[i].date}">${btf.diffDate(array[i].date, true)}</time></div>
+        </div></div>`
+      }
+    } else {
+      result += '暂无评论'
+    }
+
+    ele.innerHTML = result
+    window.lazyLoadInstance && window.lazyLoadInstance.update()
+    window.pjax && window.pjax.refresh(ele)
+  },
+
+  newestCommentInit: (name, getComment) => {
+    const $dom = document.querySelector('#card-newest-comments .aside-list')
+    if ($dom) {
+      const data = btf.saveToLocal.get(name)
+      if (data) {
+        newestComments.generateHtml(JSON.parse(data), $dom)
+      } else {
+        getComment($dom)
+      }
+    }
+  },
+
+  run: (name, getComment) => {
+    newestComments.newestCommentInit(name, getComment)
+    btf.addGlobalFn('pjaxComplete', () => newestComments.newestCommentInit(name, getComment), name)
+  }
+}</script><script>// 侧边栏最新评论：卡片进入视口才拉 twikoo（省掉首页 209KB 首屏流量）
+const startNewest = () => {
+  const keyName = 'twikoo-newest-comments'
+  const { changeContent, generateHtml, run } = window.newestComments
+
+  const getComment = ele => {
+    const runTwikoo = () => {
+      twikoo.getRecentComments({
+        envId: 'https://comments.macin.top',
+        region: '',
+        pageSize: 3,
+        includeReply: true
+      }).then(res => {
+        const twikooArray = res.map(e => {
+          return {
+            'content': changeContent(e.comment),
+            'avatar': e.avatar,
+            'nick': e.nick,
+            'url': e.url + '#' + e.id,
+            'date': new Date(e.created).toISOString()
+          }
+        })
+
+        btf.saveToLocal.set(keyName, JSON.stringify(twikooArray), 10/(60*24))
+        generateHtml(twikooArray, ele)
+      }).catch(err => {
+        console.error(err)
+        ele.textContent= "无法获取评论，请确认相关配置是否正确"
+      })
+    }
+
+    if (typeof twikoo === 'object') {
+      runTwikoo()
+    } else {
+      btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(runTwikoo)
+    }
+  }
+
+  run(keyName, getComment)
+}
+
+const _card = document.getElementById('card-newest-comments')
+if (_card && 'IntersectionObserver' in window) {
+  const _io = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)) { _io.disconnect(); startNewest() }
+  }, { rootMargin: '300px' })
+  _io.observe(_card)
+} else {
+  window.addEventListener('load', startNewest, { once: true })
+}</script><script defer src="/js/redirecturl.js?v=3388538c"></script><script defer src="/js/read-experience.js?v=5d206064"></script><script>
+  (function () {
+    var fired = false;
+    var load = function () {
+      if (fired) return;
+      fired = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7304614629052385';
+      document.head.appendChild(s);
+    };
+    ['scroll', 'click', 'touchstart'].forEach(function (e) {
+      window.addEventListener(e, load, { once: true, passive: true });
+    });
+    setTimeout(load, 7000);
+  })();
+</script>
+<script src="/pluginsSrc/pjax/pjax.min.js?v=0.2.8" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([data-fancybox]):not([href="/music/"]):not([href="/no-pjax/"])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || ''
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
+    }
+  })
+})</script><script async data-pjax src="/js/busuanzi-self.js?v=f085b1d0"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script defer src="/js/search/local-search.js?v=80cde620"></script></div></div><script async>window.onload=function(){var a=document.createElement('script'),b=document.getElementsByTagName('script')[0];a.type='text/javascript',a.async=!0,a.src='/sw-register.js?v='+Date.now(),b.parentNode.insertBefore(a,b)};</script></body></html>

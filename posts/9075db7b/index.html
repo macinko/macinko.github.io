@@ -1,0 +1,698 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Halo 博客防盗链：Nginx Proxy Manager 配置 Referer 校验 | 极客的赛博空间 | AI、工具、资源、技术</title><meta name="author" content="Geek"><meta name="copyright" content="Geek"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="Halo 博客在 Nginx Proxy Manager 配置 referer 检测实现图片防盗链：Cloudflare 用户直接用 Hotlink 保护，其他用户按 Advanced 配置修改。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Halo 博客防盗链：Nginx Proxy Manager 配置 Referer 校验">
+<meta property="og:url" content="https://macin.top/posts/9075db7b/">
+<meta property="og:site_name" content="极客的赛博空间 | AI、工具、资源、技术">
+<meta property="og:description" content="Halo 博客在 Nginx Proxy Manager 配置 referer 检测实现图片防盗链：Cloudflare 用户直接用 Hotlink 保护，其他用户按 Advanced 配置修改。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://macin.top/img/covers/9075db7b.webp">
+<meta property="article:published_time" content="2023-07-22T01:07:23.000Z">
+<meta property="article:modified_time" content="2026-12-03T19:02:35.000Z">
+<meta property="article:author" content="Geek">
+<meta property="article:tag" content="博客">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://macin.top/img/covers/9075db7b.webp"><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Halo 博客防盗链：Nginx Proxy Manager 配置 Referer 校验",
+  "url": "https://macin.top/posts/9075db7b/",
+  "image": "https://macin.top/img/covers/9075db7b.webp",
+  "datePublished": "2023-07-22T01:07:23.000Z",
+  "dateModified": "2026-12-03T19:02:35.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Geek",
+      "url": "https://macin.top"
+    }
+  ],
+  "description": "Halo 博客在 Nginx Proxy Manager 配置 referer 检测实现图片防盗链：Cloudflare 用户直接用 Hotlink 保护，其他用户按 Advanced 配置修改。",
+  "inLanguage": "zh-CN",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://macin.top/posts/9075db7b/"
+  },
+  "isPartOf": {
+    "@type": "Blog",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://macin.top/img/avatar.png"
+    }
+  },
+  "wordCount": 4509,
+  "timeRequired": "PT11M",
+  "keywords": "博客",
+  "articleSection": "cdn"
+}
+</script><link rel="shortcut icon" href="/img/ast.webp"><link rel="canonical" href="https://macin.top/posts/9075db7b/"><link rel="preload" as="image" href="/img/covers/9075db7b.webp" fetchpriority="high"/><link rel="stylesheet" href="/css/index.css?v=c12dae1f"><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1"></noscript><link rel="stylesheet" href="/pluginsSrc/node-snackbar/dist/snackbar.min.css?v=0.1.16" media="print" onload="this.media='all'"><link rel="stylesheet" href="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.css?v=6.1.14" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.json","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":10},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":false,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: '/pluginsSrc/@egjs/infinitegrid/dist/infinitegrid.min.js?v=4.13.0',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: true,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Halo 博客防盗链：Nginx Proxy Manager 配置 Referer 校验',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="preload" as="image" href="/img/astronaut.webp" fetchpriority="high"><link rel="stylesheet" href="/css/hebing.css?v=cb851be8"><script defer fetchpriority="low" data-domain="macin.top" src="https://pl.2020620.xyz/js/script.tagged-events.outbound-links.js"></script><script defer src="/js/affiliate-track.js?v=17f9574f"></script><script defer src="/js/google-funding-choices.js?v=07bc93c5"></script><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><link rel="dns-prefetch" href="https://comments.macin.top"><link rel="preconnect" href="https://comments.macin.top" crossorigin><script>
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://fundingchoicesmessages.google.com/i/pub-7304614629052385?ers=1';
+      document.head.appendChild(s);
+    };
+    // 首次交互立刻加载；否则 6 秒后再拉（不参与首屏，也不拖慢 load）
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 6000);
+  })();
+</script>
+<script>
+  (function() {
+    function signalGooglefcPresent() {
+      if (!window.frames['googlefcPresent']) {
+        if (document.body) {
+          const iframe = document.createElement('iframe');
+          iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px; display: none;';
+          iframe.name = 'googlefcPresent';
+          document.body.appendChild(iframe);
+        } else {
+          setTimeout(signalGooglefcPresent, 0);
+        }
+      }
+    }
+    signalGooglefcPresent();
+  })();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HVDT2NRNTQ');
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-HVDT2NRNTQ';
+      document.head.appendChild(s);
+    };
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 5000);
+  })();
+</script>
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/atom+xml">
+<link rel="alternate" href="/rss2.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/rss+xml">
+<meta name="keywords" content="博客">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "原版 nginx 防盗链为什么限定 /upload/ 目录？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "原版用 location /upload/ 匹配该目录下的请求，并设置 access_log off、域名白名单和 proxy_pass http://127.0.0.1:8090。这样只对上传目录的资源做防盗链，其他路径不受影响。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "改成按 webp、gif 后缀匹配该怎么写？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "把 location 改成 location ~ .*\\.(webp|gif)$ {，其余规则照旧填入 Advanced。这样按文件类型拦截，不再限定目录。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "valid_referers 里的白名单怎么写？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "原版写的是 *.bbchin.com 127.0.0.1 localhost，并加 ~\\.google\\. ~\\.baidu\\. ~\\.qq\\. 放行搜索引擎。修改版换成自己的域名，IP 直接写成 ip地址，none blocked server_names 保留。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "防盗链触发后跳转到哪里？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "用 if ($invalid_referer) 判断，命中后执行 rewrite ^/ https://cdn.jsdelivr.net/gh/qinhua/cdn_assets/img/robber.jpg。也就是把盗链请求重写到这张提示图。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "原版是 http",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "//127.0.0.1:8090，修改版写成 http://172.17.0.1:8090。按你实际后端监听的地址填，容器场景下通常不是 127.0.0.1。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "用了 Cloudflare 还需要配 nginx 防盗链吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不需要，正文说设置了也不会生效。到 Cloudflare 的 Scrape Shield 拉到最下面，打开 Hotlink 保护即可防止站外链接指向你的图像。"
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://macin.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "web / cdn",
+      "item": "https://macin.top/categories/web/cdn/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Halo 博客防盗链：Nginx Proxy Manager 配置 Referer 校验",
+      "item": "https://macin.top/posts/9075db7b/"
+    }
+  ]
+}
+</script>
+</head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/astronaut.webp);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/covers/9075db7b.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">极客的赛博空间 | AI、工具、资源、技术</span></a><a class="nav-page-title" href="/"><span class="site-name">Halo 博客防盗链：Nginx Proxy Manager 配置 Referer 校验</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Halo 博客防盗链：Nginx Proxy Manager 配置 Referer 校验</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-03T19:02:35.000Z" title="更新于 2026-12-04 03:02:35">2026-12-04</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/web/">web</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/web/cdn/">cdn</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2.4k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>8分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span><span class="post-meta-separator">|</span><span class="post-meta-commentcount"><i class="far fa-comments fa-fw post-meta-icon"></i><span class="post-meta-label">评论数:</span><a href="/posts/9075db7b/#post-comment" aria-label="评论数"><span id="twikoo-count"><i class="fa-solid fa-spinner fa-spin"></i></span></a></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;本文已发布&quot;,&quot;messageNext&quot;:&quot;天，部分软件/网盘链接可能失效，请以最新评论或作者更新为准。&quot;,&quot;postUpdate&quot;:&quot;2026-12-04 03:02:35&quot;}" hidden></div><p>joe2.0主题地址：<a target="_blank" rel="noopener external nofollow noreferrer" href="https://bbchin.com/archives/halo-theme-joe20">https://bbchin.com/archives/halo-theme-joe20</a></p>
+<h2 id="原版nginx代码"><a href="#原版nginx代码" class="headerlink" title="原版nginx代码"></a>原版nginx代码</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"># 资源防盗链（指定目录or指定文件类型）</span><br><span class="line"># location ~ .*\.(gif|jpg|jpeg|png|bmp|swf)$ &#123;</span><br><span class="line">location /upload/ &#123;</span><br><span class="line">  access_log off;</span><br><span class="line">  # 域名白名单，去掉则阻止所有非本站请求</span><br><span class="line">  valid_referers none blocked server_names *.bbchin.com 127.0.0.1 localhost ~\.google\. ~\.baidu\. ~\.qq\.;</span><br><span class="line">  if ($invalid_referer) &#123;</span><br><span class="line">    rewrite ^/ https://cdn.jsdelivr.net/gh/qinhua/cdn_assets/img/robber.jpg;</span><br><span class="line">  &#125;</span><br><span class="line">  proxy_pass http://127.0.0.1:8090;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="修改后的代码填入-Advanced"><a href="#修改后的代码填入-Advanced" class="headerlink" title="修改后的代码填入 Advanced"></a>修改后的代码填入 Advanced</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">location ~ .*\.(webp|gif)$ &#123;</span><br><span class="line">  access_log off;</span><br><span class="line">  valid_referers none blocked server_names *.macin.top ip地址 ~\.google\. ~\.baidu\. ~\.qq\.;</span><br><span class="line">  if ($invalid_referer) &#123;</span><br><span class="line">    rewrite ^/ https://cdn.jsdelivr.net/gh/qinhua/cdn_assets/img/robber.jpg; </span><br><span class="line">    &#125;</span><br><span class="line">  proxy_pass http://172.17.0.1:8090;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="检验防盗链是否成功"><a href="#检验防盗链是否成功" class="headerlink" title="检验防盗链是否成功"></a>检验防盗链是否成功</h2><p><a target="_blank" rel="noopener external nofollow noreferrer" href="https://www.bt.cn/bbs/forum.php?mod=post&action=reply&fid=36&tid=8827&cedit=yes">https://www.bt.cn/bbs/forum.php?mod=post&amp;action=reply&amp;fid=36&amp;tid=8827&amp;cedit=yes</a></p>
+<h2 id="如果是用-Cloudflare-的-CDN-服务，那就无需设置-nginx-防盗链了，因为设置了也不会生效。在-Cloudflare-的-Scrape-Shield-拉到最下面-Hotlink-保护打开即可防止站外链接指向您网站的图像"><a href="#如果是用-Cloudflare-的-CDN-服务，那就无需设置-nginx-防盗链了，因为设置了也不会生效。在-Cloudflare-的-Scrape-Shield-拉到最下面-Hotlink-保护打开即可防止站外链接指向您网站的图像" class="headerlink" title="如果是用 Cloudflare 的 CDN 服务，那就无需设置 nginx 防盗链了，因为设置了也不会生效。在 Cloudflare 的 Scrape Shield 拉到最下面 Hotlink 保护打开即可防止站外链接指向您网站的图像"></a>如果是用 Cloudflare 的 CDN 服务，那就无需设置 nginx 防盗链了，因为设置了也不会生效。在 Cloudflare 的 Scrape Shield 拉到最下面 Hotlink 保护打开即可防止站外链接指向您网站的图像</h2><h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><p><strong>原版 nginx 防盗链为什么限定 &#x2F;upload&#x2F; 目录？</strong></p>
+<p>原版用 <code>location /upload/</code> 匹配该目录下的请求，并设置 <code>access_log off</code>、域名白名单和 <code>proxy_pass http://127.0.0.1:8090</code>。这样只对上传目录的资源做防盗链，其他路径不受影响。</p>
+<p><strong>改成按 webp、gif 后缀匹配该怎么写？</strong></p>
+<p>把 location 改成 <code>location ~ .*\.(webp|gif)$ {</code>，其余规则照旧填入 Advanced。这样按文件类型拦截，不再限定目录。</p>
+<p><strong>valid_referers 里的白名单怎么写？</strong></p>
+<p>原版写的是 <code>*.bbchin.com 127.0.0.1 localhost</code>，并加 <code>~\.google\. ~\.baidu\. ~\.qq\.</code> 放行搜索引擎。修改版换成自己的域名，IP 直接写成 <code>ip地址</code>，<code>none blocked server_names</code> 保留。</p>
+<p><strong>防盗链触发后跳转到哪里？</strong></p>
+<p>用 <code>if ($invalid_referer)</code> 判断，命中后执行 <code>rewrite ^/ https://cdn.jsdelivr.net/gh/qinhua/cdn_assets/img/robber.jpg</code>。也就是把盗链请求重写到这张提示图。</p>
+<p><strong>proxy_pass 的地址为什么要改？</strong></p>
+<p>原版是 <code>http://127.0.0.1:8090</code>，修改版写成 <code>http://172.17.0.1:8090</code>。按你实际后端监听的地址填，容器场景下通常不是 127.0.0.1。</p>
+<p><strong>用了 Cloudflare 还需要配 nginx 防盗链吗？</strong></p>
+<p>不需要，正文说设置了也不会生效。到 Cloudflare 的 Scrape Shield 拉到最下面，打开 Hotlink 保护即可防止站外链接指向你的图像。</p>
+<h2 id="Nginx-的-Referer-校验是怎么工作的"><a href="#Nginx-的-Referer-校验是怎么工作的" class="headerlink" title="Nginx 的 Referer 校验是怎么工作的"></a>Nginx 的 Referer 校验是怎么工作的</h2><p><code>valid_referers</code> 是 Nginx 的 <code>ngx_http_referer_module</code> 提供的指令，它在请求进入 location 时检查请求头里的 <code>Referer</code> 字段，并给 <code>$invalid_referer</code> 变量赋值：匹配白名单则为空字符串，不匹配则为 <code>&quot;1&quot;</code>。后面的 <code>if ($invalid_referer)</code> 就是靠这个空&#x2F;非空判断来触发重写。</p>
+<p>白名单里的几个特殊值含义不同：<code>none</code> 表示请求完全不带 Referer 头（例如直接在地址栏输入 URL、部分隐私模式或客户端直连），<code>blocked</code> 表示 Referer 存在但被防火墙或代理抹掉了协议部分，<code>server_names</code> 表示当前 server 块里 <code>server_name</code> 声明的所有域名。这三者是关键字，其余条目可以是精确域名、带 <code>*</code> 通配的域名，或以 <code>~</code> 开头的正则。</p>
+<p>需要注意 <code>valid_referers</code> 默认只比较 Referer 的 host 部分，不校验路径和协议，所以白名单写 <code>*.example.com</code> 时，<code>https://evil.example.com/xxx</code> 这类子域也能通过——通配符是放行整个子域层级的。另外 Referer 是客户端可伪造的头，防盗链只能挡住普通网页引用，挡不住 curl 直接请求。</p>
+<h2 id="location-匹配方式与改写目标的选择"><a href="#location-匹配方式与改写目标的选择" class="headerlink" title="location 匹配方式与改写目标的选择"></a>location 匹配方式与改写目标的选择</h2><p>原版用 <code>location /upload/</code> 是前缀匹配，只作用于该路径；修改版用 <code>location ~ .*\.(webp|gif)$</code> 是正则匹配，Nginx 会按配置文件中正则 location 的出现顺序逐个尝试，第一个命中的生效。这意味着如果同一 server 里还有别的正则 location 也匹配这些后缀（比如静态资源缓存规则），顺序会影响最终走哪一条，调整时要把防盗链规则放在合适的位置。</p>
+<p><code>rewrite ^/ https://...</code> 里的 <code>^/</code> 匹配任意以斜杠开头的 URI，等于把所有命中请求整体替换成目标地址。这里用的是 <code>rewrite</code> 而非 <code>return</code>，区别在于 <code>rewrite</code> 默认会再走一轮 location 匹配（除非加 <code>last</code>&#x2F;<code>break</code> 标志），而 <code>return 302</code> 直接返回跳转。如果只是想让盗链者看到一张提示图，用 <code>return 302 https://...</code> 语义更直接，也少一次内部重定向。</p>
+<p><code>access_log off</code> 关掉的是该 location 的访问日志，对高频盗链请求能减少磁盘写入，但它不影响错误日志，也不改变请求本身的处理流程。若想统计盗链量，反而应该保留日志并单独指定日志文件。</p>
+<h2 id="后端地址与-Cloudflare-场景的注意点"><a href="#后端地址与-Cloudflare-场景的注意点" class="headerlink" title="后端地址与 Cloudflare 场景的注意点"></a>后端地址与 Cloudflare 场景的注意点</h2><p><code>proxy_pass</code> 指向的是 Halo 实际监听的地址。<code>127.0.0.1</code> 只在 Nginx 与后端处于同一网络命名空间时有效；当 Nginx Proxy Manager 跑在 Docker 容器里、Halo 在宿主机或另一个容器时，<code>127.0.0.1</code> 指向的是容器自身，会得到 502。此时要填宿主机的 Docker 网桥地址（常见如 <code>172.17.0.1</code>）或容器名，具体取决于两者的网络拓扑，填之前先确认从 NPM 容器内能连通目标端口。</p>
+<p>Cloudflare 代理模式下，请求先到 Cloudflare 再到源站，浏览器发出的 Referer 会被 Cloudflare 处理，源站 Nginx 看到的 Referer 可能已被改写或缺失，这就是原文说 nginx 防盗链不生效的原因。Cloudflare 的 Hotlink 保护在 Scrape Shield 里开启后由边缘节点判断来源站点，源站不必再配。若同时开着 Cloudflare 和 nginx 规则，可能出现正常站内请求也被判为 <code>none</code> 而误拦的情况，排查时先临时注释掉 <code>if</code> 块，观察 <code>$invalid_referer</code> 的实际取值。</p>
+<p>另外，搜索引擎放行用的是 <code>~\.google\. ~\.baidu\. ~\.qq\.</code> 这类正则，注意末尾的点是转义后的字面点，写错成 <code>~\.google</code> 会匹配到 <code>google</code> 结尾的任意域名，白名单范围被无意放大。</p>
+<h2 id="Referer-头缺失与伪造的边界"><a href="#Referer-头缺失与伪造的边界" class="headerlink" title="Referer 头缺失与伪造的边界"></a>Referer 头缺失与伪造的边界</h2><p><code>valid_referers</code> 判断的是请求头里有没有 <code>Referer</code>，而浏览器是否发送这个头由 Referrer-Policy 决定。站点若设置了 <code>Referrer-Policy: no-referrer</code> 或 <code>same-origin</code>，站内图片请求可能不带 Referer，此时会被 <code>none</code> 关键字放行，也可能在没写 <code>none</code> 时被误拦。排查「站内图片也被换成提示图」时，先看响应头里的 Referrer-Policy，再看浏览器开发者工具中该请求的 Referer 是否为空。</p>
+<p>从命令行工具直接请求图片资源，默认不带 Referer，同样会走 <code>none</code> 分支。也就是说防盗链挡不住 <code>curl</code>、<code>wget</code> 或任何能自定义请求头的脚本，它只对普通网页里 <code>&lt;img src&gt;</code> 这类会自动带上来源页地址的引用起作用。把 <code>none</code> 从白名单里去掉可以拦住这类直连，但会连带影响部分隐私设置下的正常访客，取舍要看站点性质。</p>
+<p><code>blocked</code> 针对的是 Referer 存在但协议部分被抹掉的情况，常见于经过某些代理或安全网关的请求。它和 <code>none</code> 是不同分支，配置时容易混为一谈：<code>none</code> 是「头不存在」，<code>blocked</code> 是「头存在但值不完整」。</p>
+<h2 id="正则白名单的写法与误伤"><a href="#正则白名单的写法与误伤" class="headerlink" title="正则白名单的写法与误伤"></a>正则白名单的写法与误伤</h2><p><code>valid_referers</code> 中的正则条目以 <code>~</code> 开头，匹配的是 Referer 的 host 部分。原文里的 <code>~\.google\.</code> 用转义点表示字面意义的点号，末尾也带点，这样只匹配 <code>google.</code> 后接 TLD 的形态，而不会匹配到 <code>notgoogle.com</code> 这类包含 <code>google</code> 子串的域名。若省略末尾的点写成 <code>~\.google</code>，匹配范围会明显扩大，等于把任何以 <code>google</code> 结尾的 host 都放行。</p>
+<p>通配符 <code>*.example.com</code> 匹配的是该域名下的子域，按 Nginx 文档的说明，它匹配 <code>example.com</code> 的任意子域，写法上要注意 <code>*</code> 只能出现在开头或结尾，放在中间不生效。需要放行多个自有域名时，逐个列出比用宽泛正则更安全，尤其是主域名与 CDN 域名并存的情况。</p>
+<p>搜索引擎放行是防盗链里的常见妥协：图片被搜索引擎收录后，搜索结果页会带 Referer 引用原图。只放行需要的引擎，不要把 <code>~\.</code> 这种几乎全放行的正则写进白名单，否则防盗链形同虚设。</p>
+<h2 id="用-return-替代-rewrite-与状态码选择"><a href="#用-return-替代-rewrite-与状态码选择" class="headerlink" title="用 return 替代 rewrite 与状态码选择"></a>用 return 替代 rewrite 与状态码选择</h2><p><code>rewrite ^/ https://...</code> 不带标志位时会触发一次内部重定向，请求重新走 location 匹配，多一轮处理；<code>return 302 https://...</code> 则直接返回跳转响应，语义更贴近「把盗链者引到提示图」。两者对访客的观感相近，但后者配置更短、执行路径更清晰。</p>
+<p>若希望盗链位置直接显示提示图而不发生地址栏跳转，可以让 <code>if</code> 块返回图片内容本身，例如配合 <code>return 200</code> 加图片字节，或在同域放一张图用内部 rewrite 到该图片路径。跨域 rewrite 到 jsDelivr 这类外部地址时，实际效果是一次 302 跳转，部分客户端和爬虫可能不跟随，提示图就不显示。</p>
+<p>状态码也可以用来做区分：<code>403</code> 适合直接拒绝盗链请求，便于在日志里统计；<code>302</code> 适合展示提示图。用 <code>rewrite ... permanent</code> 会返回 301，浏览器和中间缓存可能长期记住这个跳转，改配置后旧缓存仍生效，调试阶段不建议用 301。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://macin.top">Geek</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://macin.top/posts/9075db7b/">https://macin.top/posts/9075db7b/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="external nofollow noreferrer" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://macin.top" target="_blank">极客的赛博空间 | AI、工具、资源、技术</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E5%8D%9A%E5%AE%A2/">博客</a></div><div class="post-share"><div class="addtoany"><div class="a2a_kit a2a_kit_size_32 a2a_default_style"><a class="a2a_button_facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook"></a><a class="a2a_button_x" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="x"></a><a class="a2a_button_wechat" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="wechat"></a><a class="a2a_button_sina_weibo" href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F&amp;title=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP" target="_blank" rel="noopener nofollow" aria-label="sina_weibo"></a><a class="a2a_button_facebook_messenger" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook_messenger"></a><a class="a2a_button_email" href="mailto:?subject=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP&amp;body=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="email"></a><a class="a2a_button_copy_link" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="copy_link"></a><a class="a2a_dd" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="More sharing options"></a></div></div><script>(function () {
+  var loaded = false;
+  function loadA2A() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://static.addtoany.com/menu/page.js';
+    document.head.appendChild(s);
+  }
+  ['scroll', 'touchstart'].forEach(function (e) {
+    window.addEventListener(e, loadA2A, { once: true, passive: true });
+  });
+})();</script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/76d86625/" title="edgetunnel 用 worker 脚本将 vless 协议节点部署在 cloudflare"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/76d86625.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">edgetunnel 用 worker 脚本将 vless 协议节点部署在 cloudflare</div></div><div class="info-2"><div class="info-item-1">edgetunnel 用 Worker 脚本把 VLESS 节点部署在 Cloudflare CDN：搭配优选 IP 提升速度，自定义域后加 UUID 查看节点 URL 与 Clash-meta 配置。</div></div></div></a><a class="pagination-related" href="/posts/df30a776/" title="Hexo 本地安装部署教程 + 常见报错排查，新手一次跑通"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/df30a776.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">Hexo 本地安装部署教程 + 常见报错排查，新手一次跑通</div></div><div class="info-2"><div class="info-item-1">HEXO 本地安装部署教程：Node+Git 环境准备、初始化工程、安装 Butterfly 主题与常见报错解决（缺 pug/stylus 渲染器等），新手也能快速搭建博客。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/1737b362/" title="Hexo 夜间模式遮罩 + 阅读模式优化：熬夜刷文不刺眼"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/1737b362.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-07-29</div><div class="info-item-2">Hexo 夜间模式遮罩 + 阅读模式优化：熬夜刷文不刺眼</div></div><div class="info-2"><div class="info-item-1">Hexo 博客底色透明、夜间模式遮罩与阅读模式优化：新建 night.css 并在主题配置文件插入，打造更舒适的阅读体验。</div></div></div></a><a class="pagination-related" href="/posts/b0a03f95/" title="Typecho 阅读量统计（Cookies 版）：不刷量，统计更真实"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/b0a03f95.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-08-29</div><div class="info-item-2">Typecho 阅读量统计（Cookies 版）：不刷量，统计更真实</div></div><div class="info-2"><div class="info-item-1">Typecho 阅读次数统计（Cookies 版）教程：在主题 functions.php 添加代码统计文章阅读量，带调用代码，简单易实现。</div></div></div></a><a class="pagination-related" href="/posts/df30a776/" title="Hexo 本地安装部署教程 + 常见报错排查，新手一次跑通"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/df30a776.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-07-22</div><div class="info-item-2">Hexo 本地安装部署教程 + 常见报错排查，新手一次跑通</div></div><div class="info-2"><div class="info-item-1">HEXO 本地安装部署教程：Node+Git 环境准备、初始化工程、安装 Butterfly 主题与常见报错解决（缺 pug/stylus 渲染器等），新手也能快速搭建博客。</div></div></div></a><a class="pagination-related" href="/posts/aab40461/" title="Pixelle-Video 是 AI 全自动短视频引擎，只需输入一个主题"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/aab40461.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-08-29</div><div class="info-item-2">Pixelle-Video 是 AI 全自动短视频引擎，只需输入一个主题</div></div><div class="info-2"><div class="info-item-1">Pixelle-Video 是一款 AI 全自动短视频引擎，输入一个主题就能自动完成文案、配图、语音和视频合成；这篇教程从系统要求讲起，覆盖 Windows 一键整合包和 macOS/Linux 源码两种安装方式，以及 LLM 与 ComfyUI 或云端 API 的配置步骤，帮你顺利生成第一个视频。</div></div></div></a><a class="pagination-related" href="/posts/1c497000/" title="Docker 部署 Typecho，轻量博客十分钟上线：本地部署，拿来即用"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/1c497000.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-07-27</div><div class="info-item-2">Docker 部署 Typecho，轻量博客十分钟上线：本地部署，拿来即用</div></div><div class="info-2"><div class="info-item-1">Docker 搭建 Typecho 教程：创建安装路径、安装 nano/unzip、创建 MySQL 数据库、配置 PHP Dockerfile 与 Nginx 反代，轻量博客快速上线。</div></div></div></a><a class="pagination-related" href="/posts/d045332/" title="Hexo 导航栏居中 + 搜索图标右置，布局更顺眼：实用工具推荐"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/d045332.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-07-29</div><div class="info-item-2">Hexo 导航栏居中 + 搜索图标右置，布局更顺眼：实用工具推荐</div></div><div class="info-2"><div class="info-item-1">Hexo 博客导航栏居中、搜索图标靠右教程：新建 nav_middle.css 并在 _config.butterfly.yml 插入，一行 CSS 让导航布局更美观。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Geek</div><div class="author-info-description">分享 AI 应用、Web3 趋势、VPS 搭建、计算机软硬件及网络技术教程，提供高质量的技术干货。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><a id="card-info-btn" href="/atom.xml"><i class="fa-solid fa-rss"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://t.me/geekchatroom" rel="external nofollow noreferrer" target="_blank" title="Telegram"><i class="fa-brands fa-telegram" style="color: #0088cc;"></i></a><a class="social-icon" href="https://www.facebook.com/Geek-Page-104853555514498" rel="external nofollow noreferrer" target="_blank" title="Facebook"><i class="fa-brands fa-facebook" style="color: #1877F2;"></i></a><a class="social-icon" href="https://www.instagram.com/geek_ig" rel="external nofollow noreferrer" target="_blank" title="Instagram"><i class="fa-brands fa-instagram" style="color: #E4405F;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">联系方式：alpineba@gmail.com</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8E%9F%E7%89%88nginx%E4%BB%A3%E7%A0%81"><span class="toc-number">1.</span> <span class="toc-text">原版nginx代码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E5%90%8E%E7%9A%84%E4%BB%A3%E7%A0%81%E5%A1%AB%E5%85%A5-Advanced"><span class="toc-number">2.</span> <span class="toc-text">修改后的代码填入 Advanced</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A3%80%E9%AA%8C%E9%98%B2%E7%9B%97%E9%93%BE%E6%98%AF%E5%90%A6%E6%88%90%E5%8A%9F"><span class="toc-number">3.</span> <span class="toc-text">检验防盗链是否成功</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A6%82%E6%9E%9C%E6%98%AF%E7%94%A8-Cloudflare-%E7%9A%84-CDN-%E6%9C%8D%E5%8A%A1%EF%BC%8C%E9%82%A3%E5%B0%B1%E6%97%A0%E9%9C%80%E8%AE%BE%E7%BD%AE-nginx-%E9%98%B2%E7%9B%97%E9%93%BE%E4%BA%86%EF%BC%8C%E5%9B%A0%E4%B8%BA%E8%AE%BE%E7%BD%AE%E4%BA%86%E4%B9%9F%E4%B8%8D%E4%BC%9A%E7%94%9F%E6%95%88%E3%80%82%E5%9C%A8-Cloudflare-%E7%9A%84-Scrape-Shield-%E6%8B%89%E5%88%B0%E6%9C%80%E4%B8%8B%E9%9D%A2-Hotlink-%E4%BF%9D%E6%8A%A4%E6%89%93%E5%BC%80%E5%8D%B3%E5%8F%AF%E9%98%B2%E6%AD%A2%E7%AB%99%E5%A4%96%E9%93%BE%E6%8E%A5%E6%8C%87%E5%90%91%E6%82%A8%E7%BD%91%E7%AB%99%E7%9A%84%E5%9B%BE%E5%83%8F"><span class="toc-number">4.</span> <span class="toc-text">如果是用 Cloudflare 的 CDN 服务，那就无需设置 nginx 防盗链了，因为设置了也不会生效。在 Cloudflare 的 Scrape Shield 拉到最下面 Hotlink 保护打开即可防止站外链接指向您网站的图像</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">5.</span> <span class="toc-text">常见问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Nginx-%E7%9A%84-Referer-%E6%A0%A1%E9%AA%8C%E6%98%AF%E6%80%8E%E4%B9%88%E5%B7%A5%E4%BD%9C%E7%9A%84"><span class="toc-number">6.</span> <span class="toc-text">Nginx 的 Referer 校验是怎么工作的</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#location-%E5%8C%B9%E9%85%8D%E6%96%B9%E5%BC%8F%E4%B8%8E%E6%94%B9%E5%86%99%E7%9B%AE%E6%A0%87%E7%9A%84%E9%80%89%E6%8B%A9"><span class="toc-number">7.</span> <span class="toc-text">location 匹配方式与改写目标的选择</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%8E%E7%AB%AF%E5%9C%B0%E5%9D%80%E4%B8%8E-Cloudflare-%E5%9C%BA%E6%99%AF%E7%9A%84%E6%B3%A8%E6%84%8F%E7%82%B9"><span class="toc-number">8.</span> <span class="toc-text">后端地址与 Cloudflare 场景的注意点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Referer-%E5%A4%B4%E7%BC%BA%E5%A4%B1%E4%B8%8E%E4%BC%AA%E9%80%A0%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="toc-number">9.</span> <span class="toc-text">Referer 头缺失与伪造的边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AD%A3%E5%88%99%E7%99%BD%E5%90%8D%E5%8D%95%E7%9A%84%E5%86%99%E6%B3%95%E4%B8%8E%E8%AF%AF%E4%BC%A4"><span class="toc-number">10.</span> <span class="toc-text">正则白名单的写法与误伤</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%A8-return-%E6%9B%BF%E4%BB%A3-rewrite-%E4%B8%8E%E7%8A%B6%E6%80%81%E7%A0%81%E9%80%89%E6%8B%A9"><span class="toc-number">11.</span> <span class="toc-text">用 return 替代 rewrite 与状态码选择</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/e24b1291.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"/></a><div class="content"><a class="title" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款">德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款</a><time datetime="2026-12-08T23:32:09.000Z" title="发表于 2026-12-09 07:32:09">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/016a1f64.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"/></a><div class="content"><a class="title" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操">Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操</a><time datetime="2026-12-08T23:30:36.000Z" title="发表于 2026-12-09 07:30:36">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/109752f5.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"/></a><div class="content"><a class="title" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比">用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比</a><time datetime="2026-12-08T23:30:19.000Z" title="发表于 2026-12-09 07:30:19">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/927e6804.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"/></a><div class="content"><a class="title" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手">zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手</a><time datetime="2026-12-08T00:42:13.000Z" title="发表于 2026-12-08 08:42:13">2026-12-08</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/88679ac0.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"/></a><div class="content"><a class="title" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用">阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用</a><time datetime="2026-12-08T00:41:39.000Z" title="发表于 2026-12-08 08:41:39">2026-12-08</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=19ac06ea"></script><script src="/js/main.js?v=0aaeb0d0"></script><script defer src="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.umd.js?v=6.1.14"></script><script src="/pluginsSrc/instant.page/instantpage.js?v=5.2.0" type="module"></script><script src="/pluginsSrc/vanilla-lazyload/dist/lazyload.iife.min.js?v=19.1.3"></script><script src="/pluginsSrc/node-snackbar/dist/snackbar.min.js?v=0.1.16"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://comments.macin.top',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://comments.macin.top',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !false) {
+    // 自己实现评论区懒加载。
+    // twikoo.all.min.js 有 209KB，评论区却在页面最底部，绝大多数读者
+    // 根本滚不到——首屏就拉这 209KB 纯属浪费带宽，在国内网络下能拖慢
+    // 好几秒。主题自带的 btf.loadComment 在这里不可用：它用
+    // IntersectionObserver 观察 #twikoo-wrap，回调始终不来，评论区
+    // 永远空白（_config.butterfly.yml 里那句注释就是这事的记录）。
+    //
+    // 这里 IO + scroll 双保险：IO 负责正常情况，scroll 兜底（有些环境
+    // IO 不触发），再加一次立即检查（短文章评论区可能一开始就在视口内）。
+    const wrap = document.getElementById('twikoo-wrap')
+    if (!wrap) { loadTwikoo(); return }
+
+    let fired = false
+    const io = 'IntersectionObserver' in window
+      ? new IntersectionObserver(entries => {
+          if (entries.some(e => e.isIntersecting)) fire()
+        }, { rootMargin: '900px 0px' })
+      : null
+
+    function cleanup() {
+      if (io) io.disconnect()
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+    function fire() {
+      if (fired) return
+      fired = true
+      cleanup()
+      loadTwikoo()
+    }
+    function check() {
+      // 提前 900px 预加载，读者滚到时基本已经就绪
+      if (wrap.getBoundingClientRect().top < window.innerHeight + 900) fire()
+    }
+
+    if (io) io.observe(wrap)
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check, { passive: true })
+    check()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><script>window.newestComments = {
+  changeContent: content => {
+    if (content === '') return content
+
+    content = content.replace(/<img.*?src="(.*?)"?[^\>]+>/ig, '[图片]') // replace image link
+    content = content.replace(/<a[^>]+?href=["']?([^"']+)["']?[^>]*>([^<]+)<\/a>/gi, '[链接]') // replace url
+    content = content.replace(/<pre><code>.*?<\/pre>/gi, '[代码]') // replace code
+    content = content.replace(/<code>.*?<\/code>/gi, '[代码]') // replace code
+    content = content.replace(/<[^>]+>/g, "") // remove html tag
+
+    if (content.length > 150) {
+      content = content.substring(0, 150) + '...'
+    }
+    return content
+  },
+
+  generateHtml: (array, ele) => {
+    let result = ''
+
+    if (array.length) {
+      for (let i = 0; i < array.length; i++) {
+        result += '<div class="aside-list-item">'
+
+        if (true && array[i].avatar) {
+          const imgAttr = 'data-lazy-src'
+          const lazyloadNative = ''
+          result += `<a href="${array[i].url}" class="thumbnail"><img ${imgAttr}="${array[i].avatar}" alt="${array[i].nick}" ${lazyloadNative}></a>`
+        }
+
+        result += `<div class="content">
+        <a class="comment" href="${array[i].url}" title="${array[i].content}">${array[i].content}</a>
+        <div class="name"><span>${array[i].nick} / </span><time datetime="${array[i].date}">${btf.diffDate(array[i].date, true)}</time></div>
+        </div></div>`
+      }
+    } else {
+      result += '暂无评论'
+    }
+
+    ele.innerHTML = result
+    window.lazyLoadInstance && window.lazyLoadInstance.update()
+    window.pjax && window.pjax.refresh(ele)
+  },
+
+  newestCommentInit: (name, getComment) => {
+    const $dom = document.querySelector('#card-newest-comments .aside-list')
+    if ($dom) {
+      const data = btf.saveToLocal.get(name)
+      if (data) {
+        newestComments.generateHtml(JSON.parse(data), $dom)
+      } else {
+        getComment($dom)
+      }
+    }
+  },
+
+  run: (name, getComment) => {
+    newestComments.newestCommentInit(name, getComment)
+    btf.addGlobalFn('pjaxComplete', () => newestComments.newestCommentInit(name, getComment), name)
+  }
+}</script><script>// 侧边栏最新评论：卡片进入视口才拉 twikoo（省掉首页 209KB 首屏流量）
+const startNewest = () => {
+  const keyName = 'twikoo-newest-comments'
+  const { changeContent, generateHtml, run } = window.newestComments
+
+  const getComment = ele => {
+    const runTwikoo = () => {
+      twikoo.getRecentComments({
+        envId: 'https://comments.macin.top',
+        region: '',
+        pageSize: 3,
+        includeReply: true
+      }).then(res => {
+        const twikooArray = res.map(e => {
+          return {
+            'content': changeContent(e.comment),
+            'avatar': e.avatar,
+            'nick': e.nick,
+            'url': e.url + '#' + e.id,
+            'date': new Date(e.created).toISOString()
+          }
+        })
+
+        btf.saveToLocal.set(keyName, JSON.stringify(twikooArray), 10/(60*24))
+        generateHtml(twikooArray, ele)
+      }).catch(err => {
+        console.error(err)
+        ele.textContent= "无法获取评论，请确认相关配置是否正确"
+      })
+    }
+
+    if (typeof twikoo === 'object') {
+      runTwikoo()
+    } else {
+      btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(runTwikoo)
+    }
+  }
+
+  run(keyName, getComment)
+}
+
+const _card = document.getElementById('card-newest-comments')
+if (_card && 'IntersectionObserver' in window) {
+  const _io = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)) { _io.disconnect(); startNewest() }
+  }, { rootMargin: '300px' })
+  _io.observe(_card)
+} else {
+  window.addEventListener('load', startNewest, { once: true })
+}</script><script defer src="/js/redirecturl.js?v=3388538c"></script><script defer src="/js/read-experience.js?v=5d206064"></script><script>
+  (function () {
+    var fired = false;
+    var load = function () {
+      if (fired) return;
+      fired = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7304614629052385';
+      document.head.appendChild(s);
+    };
+    ['scroll', 'click', 'touchstart'].forEach(function (e) {
+      window.addEventListener(e, load, { once: true, passive: true });
+    });
+    setTimeout(load, 7000);
+  })();
+</script>
+<script src="/pluginsSrc/pjax/pjax.min.js?v=0.2.8" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([data-fancybox]):not([href="/music/"]):not([href="/no-pjax/"])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || ''
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
+    }
+  })
+})</script><script async data-pjax src="/js/busuanzi-self.js?v=f085b1d0"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script defer src="/js/search/local-search.js?v=80cde620"></script></div></div><script async>window.onload=function(){var a=document.createElement('script'),b=document.getElementsByTagName('script')[0];a.type='text/javascript',a.async=!0,a.src='/sw-register.js?v='+Date.now(),b.parentNode.insertBefore(a,b)};</script></body></html>

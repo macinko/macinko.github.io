@@ -1,0 +1,771 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>zvec-grep (zg) 部署教程：本地优先的智能搜索工具 | 极客的赛博空间 | AI、工具、资源、技术</title><meta name="author" content="Geek"><meta name="copyright" content="Geek"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="用 zvec-grep（zg）统一关键词、BM25 和语义向量搜索，教程覆盖安装、索引、搜索与 AI 智能体集成，帮你搭建本地优先、数据不出机器的搜索工作流。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="zvec-grep (zg) 部署教程：本地优先的智能搜索工具">
+<meta property="og:url" content="https://macin.top/posts/66c62de4/">
+<meta property="og:site_name" content="极客的赛博空间 | AI、工具、资源、技术">
+<meta property="og:description" content="用 zvec-grep（zg）统一关键词、BM25 和语义向量搜索，教程覆盖安装、索引、搜索与 AI 智能体集成，帮你搭建本地优先、数据不出机器的搜索工作流。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://macin.top/img/covers/66c62de4.webp">
+<meta property="article:published_time" content="2026-09-05T02:56:33.000Z">
+<meta property="article:modified_time" content="2026-12-12T01:02:05.000Z">
+<meta property="article:author" content="Geek">
+<meta property="article:tag" content="教程">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://macin.top/img/covers/66c62de4.webp"><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "zvec-grep (zg) 部署教程：本地优先的智能搜索工具",
+  "url": "https://macin.top/posts/66c62de4/",
+  "image": "https://macin.top/img/covers/66c62de4.webp",
+  "datePublished": "2026-09-05T02:56:33.000Z",
+  "dateModified": "2026-12-12T01:02:05.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Geek",
+      "url": "https://macin.top"
+    }
+  ],
+  "description": "用 zvec-grep（zg）统一关键词、BM25 和语义向量搜索，教程覆盖安装、索引、搜索与 AI 智能体集成，帮你搭建本地优先、数据不出机器的搜索工作流。",
+  "inLanguage": "zh-CN",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://macin.top/posts/66c62de4/"
+  },
+  "isPartOf": {
+    "@type": "Blog",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://macin.top/img/avatar.png"
+    }
+  },
+  "wordCount": 5056,
+  "timeRequired": "PT13M",
+  "keywords": "教程",
+  "articleSection": "tool"
+}
+</script><link rel="shortcut icon" href="/img/ast.webp"><link rel="canonical" href="https://macin.top/posts/66c62de4/"><link rel="preload" as="image" href="/img/covers/66c62de4.webp" fetchpriority="high"/><link rel="stylesheet" href="/css/index.css?v=c12dae1f"><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1"></noscript><link rel="stylesheet" href="/pluginsSrc/node-snackbar/dist/snackbar.min.css?v=0.1.16" media="print" onload="this.media='all'"><link rel="stylesheet" href="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.css?v=6.1.14" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.json","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":10},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":false,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: '/pluginsSrc/@egjs/infinitegrid/dist/infinitegrid.min.js?v=4.13.0',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: true,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'zvec-grep (zg) 部署教程：本地优先的智能搜索工具',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="preload" as="image" href="/img/astronaut.webp" fetchpriority="high"><link rel="stylesheet" href="/css/hebing.css?v=cb851be8"><script defer fetchpriority="low" data-domain="macin.top" src="https://pl.2020620.xyz/js/script.tagged-events.outbound-links.js"></script><script defer src="/js/affiliate-track.js?v=17f9574f"></script><script defer src="/js/google-funding-choices.js?v=07bc93c5"></script><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><link rel="dns-prefetch" href="https://comments.macin.top"><link rel="preconnect" href="https://comments.macin.top" crossorigin><script>
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://fundingchoicesmessages.google.com/i/pub-7304614629052385?ers=1';
+      document.head.appendChild(s);
+    };
+    // 首次交互立刻加载；否则 6 秒后再拉（不参与首屏，也不拖慢 load）
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 6000);
+  })();
+</script>
+<script>
+  (function() {
+    function signalGooglefcPresent() {
+      if (!window.frames['googlefcPresent']) {
+        if (document.body) {
+          const iframe = document.createElement('iframe');
+          iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px; display: none;';
+          iframe.name = 'googlefcPresent';
+          document.body.appendChild(iframe);
+        } else {
+          setTimeout(signalGooglefcPresent, 0);
+        }
+      }
+    }
+    signalGooglefcPresent();
+  })();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HVDT2NRNTQ');
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-HVDT2NRNTQ';
+      document.head.appendChild(s);
+    };
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 5000);
+  })();
+</script>
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/atom+xml">
+<link rel="alternate" href="/rss2.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/rss+xml">
+<meta name="keywords" content="教程">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "安装或运行失败",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "确认 Node.js 版本是否为 22 或更高。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "索引速度慢或卡住",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "这通常发生在首次索引大型项目时。zg 默认会智能跳过已索引的文件。如果进程卡住，可以按 Ctrl+C 中断，然后重新运行 zg index，它会从中断点继续。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "搜索结果不理想",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "确保索引已成功构建（运行 zg status 检查）。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "智能体无法调用 zg",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "确认已正确运行 zg install --target 。"
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://macin.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "ai / tool",
+      "item": "https://macin.top/categories/ai/tool/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "zvec-grep (zg) 部署教程：本地优先的智能搜索工具",
+      "item": "https://macin.top/posts/66c62de4/"
+    }
+  ]
+}
+</script>
+</head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/astronaut.webp);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/covers/66c62de4.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">极客的赛博空间 | AI、工具、资源、技术</span></a><a class="nav-page-title" href="/"><span class="site-name">zvec-grep (zg) 部署教程：本地优先的智能搜索工具</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">zvec-grep (zg) 部署教程：本地优先的智能搜索工具</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-12T01:02:05.000Z" title="更新于 2026-12-12 09:02:05">2026-12-12</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/ai/">ai</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/ai/tool/">tool</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">3.5k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>11分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span><span class="post-meta-separator">|</span><span class="post-meta-commentcount"><i class="far fa-comments fa-fw post-meta-icon"></i><span class="post-meta-label">评论数:</span><a href="/posts/66c62de4/#post-comment" aria-label="评论数"><span id="twikoo-count"><i class="fa-solid fa-spinner fa-spin"></i></span></a></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;本文已发布&quot;,&quot;messageNext&quot;:&quot;天，部分软件/网盘链接可能失效，请以最新评论或作者更新为准。&quot;,&quot;postUpdate&quot;:&quot;2026-12-12 09:02:05&quot;}" hidden></div><p>zvec-grep（简称 <code>zg</code>）是一个<strong>本地优先的搜索层</strong>，专为人类和 AI 智能体设计。它统一了关键词搜索 (ripgrep)、传统排名 (BM25) 和语义向量搜索，让您能通过含义而非精确词汇发现信息，并始终提供带来源链接的排名结果。它完全运行在本地，索引和文件都保留在您的机器上。<br>本教程将指导您完成 <code>zg</code> 的安装、索引和搜索，并展示如何将其集成到 AI 智能体工作流中。</p>
+<hr>
+<h2 id="📦-第一步：安装"><a href="#📦-第一步：安装" class="headerlink" title="📦 第一步：安装"></a>📦 第一步：安装</h2><p><code>zg</code> 是一个 Node.js 命令行工具，要求 <strong>Node.js 22 或更新版本</strong>。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 使用 npm 全局安装</span></span><br><span class="line">npm install -g @zvec/zvec-grep</span><br><span class="line"></span><br><span class="line"><span class="comment"># 验证安装</span></span><br><span class="line">zg --version</span><br></pre></td></tr></table></figure>
+
+
+<hr>
+<h2 id="🚀-第二步：快速开始（示例项目）"><a href="#🚀-第二步：快速开始（示例项目）" class="headerlink" title="🚀 第二步：快速开始（示例项目）"></a>🚀 第二步：快速开始（示例项目）</h2><p>让我们用一个经典文学作品集来体验 <code>zg</code> 的核心功能。</p>
+<ol>
+<li><p><strong>创建一个示例项目并下载文本文件</strong>：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">mkdir</span> zg-mystery &amp;&amp; <span class="built_in">cd</span> zg-mystery</span><br><span class="line">curl --retry 3 --retry-all-errors --progress-bar -fL \</span><br><span class="line">  -o alice-in-wonderland.txt https://raw.githubusercontent.com/GITenberg/Alice-s-Adventures-in-Wonderland_11/master/11.txt \</span><br><span class="line">  -o sherlock-holmes.txt https://raw.githubusercontent.com/GITenberg/The-Memoirs-of-Sherlock-Holmes_834/master/834.txt</span><br></pre></td></tr></table></figure>
+
+
+</li>
+<li><p><strong>索引项目</strong>：<br>这是使用 <code>zg</code> 的关键一步。它会扫描项目文件，构建一个包含关键词和语义向量的索引，存储在项目根目录下的 <code>.zvec-grep/</code> 文件夹中。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">zg index --embedding <span class="built_in">local</span>/potion-retrieval-32m</span><br></pre></td></tr></table></figure>
+
+
+
+<ul>
+<li><code>--embedding local/potion-retrieval-32m</code> 指定了一个本地、轻量级的嵌入模型。您也可以稍后配置其他模型（包括云端 API）。</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2 id="🔍-第三步：搜索"><a href="#🔍-第三步：搜索" class="headerlink" title="🔍 第三步：搜索"></a>🔍 第三步：搜索</h2><p>索引完成后，您就可以用两种方式搜索了。</p>
+<h3 id="3-1-作为人类，直接搜索"><a href="#3-1-作为人类，直接搜索" class="headerlink" title="3.1 作为人类，直接搜索"></a>3.1 作为人类，直接搜索</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">zg query --human <span class="string">&quot;An unseen creature left a few marks. What did the detective infer?&quot;</span> --<span class="built_in">limit</span> 3</span><br></pre></td></tr></table></figure>
+
+
+<p><code>zg</code> 会返回来自 <code>sherlock-holmes.txt</code> 的相关段落，而非 <code>alice-in-wonderland.txt</code>。结果会按相关性排序并附上来源位置。</p>
+<h3 id="3-2-作为-AI-智能体，集成使用"><a href="#3-2-作为-AI-智能体，集成使用" class="headerlink" title="3.2 作为 AI 智能体，集成使用"></a>3.2 作为 AI 智能体，集成使用</h3><p><code>zg</code> 最强大的功能之一是它可以作为工具被 AI 智能体（如 OpenCode、Claude Code 等）调用。</p>
+<ol>
+<li><p><strong>安装到智能体环境</strong>：<br>以 OpenCode 为例，在您的项目目录中运行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">zg install --target opencode --<span class="built_in">yes</span></span><br></pre></td></tr></table></figure>
+
+
+
+<p>这会将 <code>zg</code> 配置为 OpenCode 可用的工具。</p>
+</li>
+<li><p><strong>让智能体自行调用</strong>：<br>启动您的智能体（如 OpenCode），并给出一个需要查找信息的任务。智能体会在需要时自动决定调用 <code>zg</code> 进行搜索。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">opencode run --model opencode/nemotron-3-ultra-free \</span><br><span class="line">  <span class="string">&quot;An unseen creature left a few marks. What did the detective infer? Cite local evidence.&quot;</span></span><br></pre></td></tr></table></figure>
+
+
+
+<p>智能体会使用 <code>zg</code> 搜索本地文本，并根据返回的证据给出带引用的答案。</p>
+</li>
+</ol>
+<blockquote>
+<p><strong>注意</strong>：智能体在运行时，会根据上下文自行选择是否、何时以及如何使用 <code>zg</code> 工具，您无需在提示词中明确指定工具名称。</p>
+</blockquote>
+<hr>
+<h2 id="⚙️-第四步：进阶配置与管理"><a href="#⚙️-第四步：进阶配置与管理" class="headerlink" title="⚙️ 第四步：进阶配置与管理"></a>⚙️ 第四步：进阶配置与管理</h2><h3 id="4-1-查看索引状态"><a href="#4-1-查看索引状态" class="headerlink" title="4.1 查看索引状态"></a>4.1 查看索引状态</h3><p>您可以使用 <code>status</code> 命令检查索引的健康状况和失败记录。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">zg status --mode direct --debug   <span class="comment"># 检查直接模式的索引状态</span></span><br><span class="line">zg status --mode server --debug   <span class="comment"># 检查服务器模式的索引状态</span></span><br></pre></td></tr></table></figure>
+
+
+<h3 id="4-2-搜索模式"><a href="#4-2-搜索模式" class="headerlink" title="4.2 搜索模式"></a>4.2 搜索模式</h3><ul>
+<li><p><strong>直接模式 (Direct)</strong>：每次搜索都执行一次性的命令，适合脚本或单次查询。</p>
+</li>
+<li><p><strong>服务器模式 (Server)</strong>：启动一个常驻后台的本地服务器，可以更快地响应多次查询请求，特别适合智能体频繁调用。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">zg server start     <span class="comment"># 启动服务器</span></span><br><span class="line">zg query --human <span class="string">&quot;your query&quot;</span> --mode server  <span class="comment"># 使用服务器模式查询</span></span><br><span class="line">zg server stop      <span class="comment"># 停止服务器</span></span><br></pre></td></tr></table></figure></li>
+</ul>
+<h3 id="4-3-嵌入模型选择"><a href="#4-3-嵌入模型选择" class="headerlink" title="4.3 嵌入模型选择"></a>4.3 嵌入模型选择</h3><p><code>zg</code> 支持多种嵌入模型，您可以根据对<strong>搜索质量、速度和隐私</strong>的需求进行选择。</p>
+<ul>
+<li><strong>本地模型 (Local)</strong>：如 <code>local/potion-retrieval-32m</code>，完全离线，数据不上传，适合隐私敏感场景。</li>
+<li><strong>云端模型 (Remote)</strong>：可配置 OpenAI 等 API 的嵌入模型，通常质量更高，但需要 API 密钥并将数据发送到云端。</li>
+</ul>
+<p>您可以在 <code>zg</code> 的配置文件中（通常在 <code>~/.zvec-grep/config.json</code>）管理模型设置。</p>
+<hr>
+<h2 id="🩺-常见问题与排障"><a href="#🩺-常见问题与排障" class="headerlink" title="🩺 常见问题与排障"></a>🩺 常见问题与排障</h2><ul>
+<li><p><strong>安装或运行失败</strong>：</p>
+<ol>
+<li>确认 Node.js 版本是否为 <strong>22 或更高</strong>。</li>
+<li>在失败的命令后添加 <code>--debug</code> 标志重新运行，以获取详细的诊断信息。</li>
+<li>检查网络连接是否能够下载必要的依赖和模型文件。</li>
+</ol>
+</li>
+<li><p><strong>索引速度慢或卡住</strong>：<br>这通常发生在首次索引大型项目时。<code>zg</code> 默认会智能跳过已索引的文件。如果进程卡住，可以按 <code>Ctrl+C</code> 中断，然后重新运行 <code>zg index</code>，它会从中断点继续。</p>
+</li>
+<li><p><strong>搜索结果不理想</strong>：</p>
+<ol>
+<li>确保索引已成功构建（运行 <code>zg status</code> 检查）。</li>
+<li>可以尝试调整搜索查询，或更换不同的嵌入模型（如从本地模型切换到云端模型）。</li>
+<li>对于代码库，<code>zg</code> 支持符号感知搜索，能更好地理解标识符和函数名。</li>
+</ol>
+</li>
+<li><p><strong>智能体无法调用 <code>zg</code></strong>：</p>
+<ol>
+<li>确认已正确运行 <code>zg install --target &lt;你的智能体&gt;</code>。</li>
+<li>检查智能体的配置和权限，确保它允许使用外部工具。</li>
+<li>在智能体的对话中，直接询问它是否能够使用搜索工具，并观察其响应。</li>
+</ol>
+</li>
+</ul>
+<hr>
+<h2 id="📚-进一步探索"><a href="#📚-进一步探索" class="headerlink" title="📚 进一步探索"></a>📚 进一步探索</h2><ul>
+<li><strong>支持更多智能体</strong>：<code>zg</code> 还支持集成到 Codex、Claude Code、Qwen Code、Cursor 等。运行 <code>zg install --help</code> 查看所有目标。</li>
+<li><strong>搜索代码库</strong>：将 <code>zg</code> 指向你的项目根目录（如 <code>zg index</code>），它会自动识别代码文件，并通过符号和结构进行索引，非常适合代码库的架构探索和问题排查。</li>
+<li><strong>查看完整文档</strong>：项目提供了详细的 <a target="_blank" rel="noopener external nofollow noreferrer" href="https://zvec-ai.github.io/zvec-grep/">CLI 指南</a> 和 <a target="_blank" rel="noopener external nofollow noreferrer" href="https://zvec-ai.github.io/zvec-grep/mcp-guide.html">MCP 集成指南</a>，涵盖所有命令和配置选项。</li>
+</ul>
+<p>现在，您已经成功部署了 zvec-grep，并掌握了为人类和 AI 智能体提供本地优先、智能搜索的能力。无论是个人知识管理还是为 AI 项目赋能，它都将成为一个强大的基础工具。</p>
+<p>相关阅读：<a href="/posts/22fe2e57/">别再研究提示词了，我把黄果批量生产短剧的技术</a>　·　<a href="/posts/88953ae2/">去 AI 去味全网最全指南（附中英文 ski</a>　·　<a href="/posts/14167ea1/">Orca 详细部署教程：并行 AI 编程智能</a></p>
+<h2 id="索引到底做了什么，什么时候该重建"><a href="#索引到底做了什么，什么时候该重建" class="headerlink" title="索引到底做了什么，什么时候该重建"></a>索引到底做了什么，什么时候该重建</h2><p><code>zg index</code> 不是简单地扫描文件，而是把项目里的文本切分成段落，为每段生成两类可检索信息：一是用于关键词与 BM25 排名的词项统计，二是由 <code>--embedding</code> 指定的模型生成的语义向量。这两类信息连同来源位置一起写入项目根目录的 <code>.zvec-grep/</code>。也就是说，<code>--embedding</code> 是在索引阶段生效的参数，而不是查询阶段的开关——换模型意味着向量空间变了，旧索引对新模型没有意义。</p>
+<p>因此需要重建索引的典型场景是：首次接入一个新项目、更换了嵌入模型、项目文件有大量增删改。<code>zg</code> 会跳过已索引的文件，日常增量索引通常很快；但如果换了模型，就需要让索引按新模型重新生成，否则关键词部分仍可用、语义部分会失配，表现为「明明有相关段落却搜不到」。</p>
+<p>还要注意 <code>.zvec-grep/</code> 属于本地派生数据。把它加进 <code>.gitignore</code> 是常规做法，因为它是可重建的，提交进仓库只会带来体积和冲突。团队协作时各人本地各建一份即可，索引本身不必共享。</p>
+<h2 id="直接模式与服务器模式怎么选"><a href="#直接模式与服务器模式怎么选" class="headerlink" title="直接模式与服务器模式怎么选"></a>直接模式与服务器模式怎么选</h2><p>两种模式的差别在于进程生命周期，而不是搜索能力。直接模式每次查询都启动一次进程、加载索引、返回结果后退出，开销集中在启动和加载上；服务器模式常驻后台，把索引保持在内存或进程内，后续查询省掉重复加载。</p>
+<p>选择依据很简单：一次性脚本、CI 任务、偶尔手动查一下，用直接模式，少一个后台进程要管；智能体连续多轮检索、或你要反复调查询措辞，用服务器模式更合适。原文给出的 <code>zg status --mode direct</code> &#x2F; <code>--mode server</code> 也说明两种模式的索引状态是分开查看的，排障时要确认你查的是实际使用的那一种，否则会出现「状态正常但搜索没结果」的错觉。</p>
+<p>服务器模式需要注意进程治理：用完 <code>zg server stop</code> 停掉，避免遗留进程占用端口和内存。如果启动失败，常见原因是端口被占用或上一次的进程没退干净，此时先停再起，或用 <code>--debug</code> 看具体报错。</p>
+<h2 id="嵌入模型与查询措辞的实际取舍"><a href="#嵌入模型与查询措辞的实际取舍" class="headerlink" title="嵌入模型与查询措辞的实际取舍"></a>嵌入模型与查询措辞的实际取舍</h2><p>原文提到本地模型完全离线、云端模型质量通常更高但要发数据。补充一个容易被忽略的点：本地轻量模型（如 <code>local/potion-retrieval-32m</code>）体积小、启动快，适合个人机器和隐私敏感内容；它的短板通常出现在跨语言、专业术语密集或表述差异很大的查询上。云端模型把这些短板补上的代价是延迟、费用和把文本片段发送出去——对含密钥、客户数据的仓库，这一点要先想清楚。</p>
+<p>查询写法也影响结果。语义检索对「换个说法问同一件事」比较友好，原文那句关于「看不见的生物留下痕迹、侦探推断出什么」的提问就是典型：它不含原文用词，靠含义命中。反过来，如果你要找的是精确标识符、报错原文、函数名，纯语义反而不如关键词直接。<code>zg</code> 同时保留关键词与 BM25 通路，正是为了让这两类需求各走各的路，所以查询时不必刻意把问题改写成「自然语言作文」，保留关键术语往往更好。</p>
+<p>排障上，结果不理想先分两步定位：跑 <code>zg status</code> 确认索引存在且没有大量失败记录；再用一个包含原文确切词汇的查询验证关键词通路是否正常。如果精确词能命中、改写问法不能，问题多半在语义侧（模型选择或索引未按当前模型重建）；如果连精确词都搜不到，问题在索引覆盖范围，先检查该文件是否被索引到。</p>
+<h2 id="智能体集成的边界"><a href="#智能体集成的边界" class="headerlink" title="智能体集成的边界"></a>智能体集成的边界</h2><p><code>zg install --target opencode --yes</code> 做的事是把 <code>zg</code> 注册成该智能体可调用的工具，<code>--yes</code> 表示跳过交互确认。<code>--target</code> 决定写入哪套智能体配置，所以升级或更换智能体后需要重新执行，而不是装一次就永久有效。运行 <code>zg install --help</code> 可以看当前版本支持哪些目标。</p>
+<p>集成后要建立一个预期：调用时机由智能体根据上下文自行判断，原文也明确说了不必在提示词里点名工具。这意味着「智能体没调用」不等于集成失败，可能只是它认为不需要检索。验证集成是否生效，更可靠的方式是给一个明确要求引用本地证据的任务，观察它是否产出来源位置；如果始终不调用，再按原文排障清单检查安装目标、权限和工具可见性。</p>
+<p>另外，<code>zg</code> 提供 MCP 集成方式，适合本身支持 MCP 协议的客户端；<code>zg install --target</code> 则是针对具体智能体的配置写入。两者面向不同接入面，选哪个取决于你的客户端支持哪种方式，而不是哪个「更好」。</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><p><strong>换嵌入模型后要重建索引吗？</strong></p>
+<p>要。<code>--embedding</code> 在索引阶段生效，换模型后向量空间变了，旧索引对新模型没有意义。不重建的话关键词部分仍可用，但语义部分会失配，表现为明明有相关段落却搜不到。</p>
+<p><strong><code>.zvec-grep/</code> 要提交到 Git 仓库吗？</strong></p>
+<p>不要，把它加进 <code>.gitignore</code> 是常规做法。它属于本地派生数据，可随时重建，提交进仓库只会带来体积和冲突。团队协作时各人本地各建一份即可。</p>
+<p><strong>直接模式和服务器模式该用哪个？</strong></p>
+<p>看使用场景。一次性脚本、CI 任务或偶尔手动查，用直接模式，少一个后台进程要管；智能体连续多轮检索或你要反复调查询措辞，用服务器模式更合适。两种模式的索引状态分开查看，排障时要确认查的是实际使用的那一种。</p>
+<p><strong>服务器模式启动失败怎么办？</strong></p>
+<p>常见原因是端口被占用或上一次的进程没退干净。先执行 <code>zg server stop</code> 再重新启动，或用 <code>--debug</code> 看具体报错。用完记得停掉，避免遗留进程占用端口和内存。</p>
+<p><strong>精确词能搜到、改写问法搜不到是什么问题？</strong></p>
+<p>问题多半在语义侧，可能是模型选择不合适，或索引未按当前模型重建。先跑 <code>zg status</code> 确认索引存在且没有大量失败记录，再判断是换模型还是重建索引。</p>
+<p><strong>智能体没调用 zg 是集成失败吗？</strong></p>
+<p>不一定。调用时机由智能体根据上下文自行判断，不必在提示词里点名工具。验证集成是否生效，更可靠的方式是给一个明确要求引用本地证据的任务，观察它是否产出来源位置；如果始终不调用，再检查安装目标、权限和工具可见性。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://macin.top">Geek</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://macin.top/posts/66c62de4/">https://macin.top/posts/66c62de4/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="external nofollow noreferrer" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://macin.top" target="_blank">极客的赛博空间 | AI、工具、资源、技术</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%95%99%E7%A8%8B/">教程</a></div><div class="post-share"><div class="addtoany"><div class="a2a_kit a2a_kit_size_32 a2a_default_style"><a class="a2a_button_facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook"></a><a class="a2a_button_x" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="x"></a><a class="a2a_button_wechat" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="wechat"></a><a class="a2a_button_sina_weibo" href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F&amp;title=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP" target="_blank" rel="noopener nofollow" aria-label="sina_weibo"></a><a class="a2a_button_facebook_messenger" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook_messenger"></a><a class="a2a_button_email" href="mailto:?subject=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP&amp;body=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="email"></a><a class="a2a_button_copy_link" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="copy_link"></a><a class="a2a_dd" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="More sharing options"></a></div></div><script>(function () {
+  var loaded = false;
+  function loadA2A() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://static.addtoany.com/menu/page.js';
+    document.head.appendChild(s);
+  }
+  ['scroll', 'touchstart'].forEach(function (e) {
+    window.addEventListener(e, loadA2A, { once: true, passive: true });
+  });
+})();</script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/592bd923/" title="LiveContainer 部署教程：在 iOS 上无需安装即可运行应用"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/592bd923.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">LiveContainer 部署教程：在 iOS 上无需安装即可运行应用</div></div><div class="info-2"><div class="info-item-1">LiveContainer 是一款特殊的应用启动器，它允许你在 iOS/iPadOS 设备上运行其他 iOS 应用，而无需通过 App Store 或 AltStore/SideStore 进行传统意义上的“安装”。</div></div></div></a><a class="pagination-related" href="/posts/bf7bf1a6/" title="EdgeChat 部署教程：在 Cloudflare 上搭建团队聊天系统"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/bf7bf1a6.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">EdgeChat 部署教程：在 Cloudflare 上搭建团队聊天系统</div></div><div class="info-2"><div class="info-item-1">EdgeChat 是一个构建在 Cloudflare Workers 之上的开源团队聊天系统，利用 Durable Objects 实现实时 WebSocket 通信，D1 存储数据，R2 存储文件。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/6a05b1f8/" title="Colibri 大规模 MoE 模型本地推理引擎部署教程"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/6a05b1f8.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-06</div><div class="info-item-2">Colibri 大规模 MoE 模型本地推理引擎部署教程</div></div><div class="info-2"><div class="info-item-1">Colibri 是一个用纯 C 编写的、零依赖的推理引擎，旨在让您能在已有的消费级硬件上运行 744B 到 2.8T 参数的前沿 MoE（混合专家）模型。</div></div></div></a><a class="pagination-related" href="/posts/8d41d802/" title="windows11 右键刷新按钮的调出方法"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/8d41d802.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2023-07-22</div><div class="info-item-2">windows11 右键刷新按钮的调出方法</div></div><div class="info-2"><div class="info-item-1">Windows 11 右键刷新按钮调出方法：Win+R 输入 regedit 修改注册表将界面改回原版模式，找回消失的右键刷新功能。</div></div></div></a><a class="pagination-related" href="/posts/a64442f5/" title="SpiderFoot 开源情报(OSINT)自动化工具详细部署教程"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/a64442f5.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-08-30</div><div class="info-item-2">SpiderFoot 开源情报(OSINT)自动化工具详细部署教程</div></div><div class="info-2"><div class="info-item-1">本教程将基于 smicallef/spiderfoot 项目，详细介绍如何在多种操作系统上部署这款强大的OSINT侦察工具。</div></div></div></a><a class="pagination-related" href="/posts/4d7300be/" title="如何自动化获客"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/4d7300be.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-14</div><div class="info-item-2">如何自动化获客</div></div><div class="info-2"><div class="info-item-1">读完这份指南，你会知道怎么为任何东西自动生成线索——无论你卖的是线上数字产品，是给自家生意找客户，还是一个产品都没有、只想生成线索再转卖给企业。</div></div></div></a><a class="pagination-related" href="/posts/6e801963/" title="阿里开源 Qwen4-35B-A3B 实测：只激活 3B 参数，本地部署要什么配置"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/6e801963.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-04</div><div class="info-item-2">阿里开源 Qwen4-35B-A3B 实测：只激活 3B 参数，本地部署要什么配置</div></div><div class="info-2"><div class="info-item-1">先说结论：Qwen 官方目前开源的 MoE 模型是 Qwen3-30B-A3B，总参数量 30B、每 token 激活 3B，并不是“Qwen4-35B-A3B”。但“大参数量、小激活量”这类思路是真实存在的，也正是本地部署党最该关心的设计。</div></div></div></a><a class="pagination-related" href="/posts/586433e8/" title="readable-ai-writing：用一套 prompt 让 GPT 摆脱翻译腔和 AI 味"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/586433e8.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-03</div><div class="info-item-2">readable-ai-writing：用一套 prompt 让 GPT 摆脱翻译腔和 AI 味</div></div><div class="info-2"><div class="info-item-1">刷 GitHub 的时候看到 starx237/readable-ai-writing 这个仓库，339 stars、13 forks、6 commits，卖点很直接：用一份 prompt 把 GPT 的翻译腔和防御性废话按下去。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Geek</div><div class="author-info-description">分享 AI 应用、Web3 趋势、VPS 搭建、计算机软硬件及网络技术教程，提供高质量的技术干货。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><a id="card-info-btn" href="/atom.xml"><i class="fa-solid fa-rss"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://t.me/geekchatroom" rel="external nofollow noreferrer" target="_blank" title="Telegram"><i class="fa-brands fa-telegram" style="color: #0088cc;"></i></a><a class="social-icon" href="https://www.facebook.com/Geek-Page-104853555514498" rel="external nofollow noreferrer" target="_blank" title="Facebook"><i class="fa-brands fa-facebook" style="color: #1877F2;"></i></a><a class="social-icon" href="https://www.instagram.com/geek_ig" rel="external nofollow noreferrer" target="_blank" title="Instagram"><i class="fa-brands fa-instagram" style="color: #E4405F;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">联系方式：alpineba@gmail.com</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%A6-%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E5%AE%89%E8%A3%85"><span class="toc-number">1.</span> <span class="toc-text">📦 第一步：安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%9A%80-%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B%EF%BC%88%E7%A4%BA%E4%BE%8B%E9%A1%B9%E7%9B%AE%EF%BC%89"><span class="toc-number">2.</span> <span class="toc-text">🚀 第二步：快速开始（示例项目）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%94%8D-%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E6%90%9C%E7%B4%A2"><span class="toc-number">3.</span> <span class="toc-text">🔍 第三步：搜索</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E4%BD%9C%E4%B8%BA%E4%BA%BA%E7%B1%BB%EF%BC%8C%E7%9B%B4%E6%8E%A5%E6%90%9C%E7%B4%A2"><span class="toc-number">3.1.</span> <span class="toc-text">3.1 作为人类，直接搜索</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E4%BD%9C%E4%B8%BA-AI-%E6%99%BA%E8%83%BD%E4%BD%93%EF%BC%8C%E9%9B%86%E6%88%90%E4%BD%BF%E7%94%A8"><span class="toc-number">3.2.</span> <span class="toc-text">3.2 作为 AI 智能体，集成使用</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E2%9A%99%EF%B8%8F-%E7%AC%AC%E5%9B%9B%E6%AD%A5%EF%BC%9A%E8%BF%9B%E9%98%B6%E9%85%8D%E7%BD%AE%E4%B8%8E%E7%AE%A1%E7%90%86"><span class="toc-number">4.</span> <span class="toc-text">⚙️ 第四步：进阶配置与管理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-%E6%9F%A5%E7%9C%8B%E7%B4%A2%E5%BC%95%E7%8A%B6%E6%80%81"><span class="toc-number">4.1.</span> <span class="toc-text">4.1 查看索引状态</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-%E6%90%9C%E7%B4%A2%E6%A8%A1%E5%BC%8F"><span class="toc-number">4.2.</span> <span class="toc-text">4.2 搜索模式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E5%B5%8C%E5%85%A5%E6%A8%A1%E5%9E%8B%E9%80%89%E6%8B%A9"><span class="toc-number">4.3.</span> <span class="toc-text">4.3 嵌入模型选择</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%A9%BA-%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98%E4%B8%8E%E6%8E%92%E9%9A%9C"><span class="toc-number">5.</span> <span class="toc-text">🩺 常见问题与排障</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%F0%9F%93%9A-%E8%BF%9B%E4%B8%80%E6%AD%A5%E6%8E%A2%E7%B4%A2"><span class="toc-number">6.</span> <span class="toc-text">📚 进一步探索</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%B4%A2%E5%BC%95%E5%88%B0%E5%BA%95%E5%81%9A%E4%BA%86%E4%BB%80%E4%B9%88%EF%BC%8C%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E8%AF%A5%E9%87%8D%E5%BB%BA"><span class="toc-number">7.</span> <span class="toc-text">索引到底做了什么，什么时候该重建</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%B4%E6%8E%A5%E6%A8%A1%E5%BC%8F%E4%B8%8E%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%A8%A1%E5%BC%8F%E6%80%8E%E4%B9%88%E9%80%89"><span class="toc-number">8.</span> <span class="toc-text">直接模式与服务器模式怎么选</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B5%8C%E5%85%A5%E6%A8%A1%E5%9E%8B%E4%B8%8E%E6%9F%A5%E8%AF%A2%E6%8E%AA%E8%BE%9E%E7%9A%84%E5%AE%9E%E9%99%85%E5%8F%96%E8%88%8D"><span class="toc-number">9.</span> <span class="toc-text">嵌入模型与查询措辞的实际取舍</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%99%BA%E8%83%BD%E4%BD%93%E9%9B%86%E6%88%90%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="toc-number">10.</span> <span class="toc-text">智能体集成的边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">11.</span> <span class="toc-text">常见问题</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/e24b1291.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"/></a><div class="content"><a class="title" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款">德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款</a><time datetime="2026-12-08T23:32:09.000Z" title="发表于 2026-12-09 07:32:09">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/016a1f64.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"/></a><div class="content"><a class="title" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操">Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操</a><time datetime="2026-12-08T23:30:36.000Z" title="发表于 2026-12-09 07:30:36">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/109752f5.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"/></a><div class="content"><a class="title" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比">用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比</a><time datetime="2026-12-08T23:30:19.000Z" title="发表于 2026-12-09 07:30:19">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/927e6804.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"/></a><div class="content"><a class="title" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手">zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手</a><time datetime="2026-12-08T00:42:13.000Z" title="发表于 2026-12-08 08:42:13">2026-12-08</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/88679ac0.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"/></a><div class="content"><a class="title" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用">阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用</a><time datetime="2026-12-08T00:41:39.000Z" title="发表于 2026-12-08 08:41:39">2026-12-08</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=19ac06ea"></script><script src="/js/main.js?v=0aaeb0d0"></script><script defer src="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.umd.js?v=6.1.14"></script><script src="/pluginsSrc/instant.page/instantpage.js?v=5.2.0" type="module"></script><script src="/pluginsSrc/vanilla-lazyload/dist/lazyload.iife.min.js?v=19.1.3"></script><script src="/pluginsSrc/node-snackbar/dist/snackbar.min.js?v=0.1.16"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://comments.macin.top',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://comments.macin.top',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !false) {
+    // 自己实现评论区懒加载。
+    // twikoo.all.min.js 有 209KB，评论区却在页面最底部，绝大多数读者
+    // 根本滚不到——首屏就拉这 209KB 纯属浪费带宽，在国内网络下能拖慢
+    // 好几秒。主题自带的 btf.loadComment 在这里不可用：它用
+    // IntersectionObserver 观察 #twikoo-wrap，回调始终不来，评论区
+    // 永远空白（_config.butterfly.yml 里那句注释就是这事的记录）。
+    //
+    // 这里 IO + scroll 双保险：IO 负责正常情况，scroll 兜底（有些环境
+    // IO 不触发），再加一次立即检查（短文章评论区可能一开始就在视口内）。
+    const wrap = document.getElementById('twikoo-wrap')
+    if (!wrap) { loadTwikoo(); return }
+
+    let fired = false
+    const io = 'IntersectionObserver' in window
+      ? new IntersectionObserver(entries => {
+          if (entries.some(e => e.isIntersecting)) fire()
+        }, { rootMargin: '900px 0px' })
+      : null
+
+    function cleanup() {
+      if (io) io.disconnect()
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+    function fire() {
+      if (fired) return
+      fired = true
+      cleanup()
+      loadTwikoo()
+    }
+    function check() {
+      // 提前 900px 预加载，读者滚到时基本已经就绪
+      if (wrap.getBoundingClientRect().top < window.innerHeight + 900) fire()
+    }
+
+    if (io) io.observe(wrap)
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check, { passive: true })
+    check()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><script>window.newestComments = {
+  changeContent: content => {
+    if (content === '') return content
+
+    content = content.replace(/<img.*?src="(.*?)"?[^\>]+>/ig, '[图片]') // replace image link
+    content = content.replace(/<a[^>]+?href=["']?([^"']+)["']?[^>]*>([^<]+)<\/a>/gi, '[链接]') // replace url
+    content = content.replace(/<pre><code>.*?<\/pre>/gi, '[代码]') // replace code
+    content = content.replace(/<code>.*?<\/code>/gi, '[代码]') // replace code
+    content = content.replace(/<[^>]+>/g, "") // remove html tag
+
+    if (content.length > 150) {
+      content = content.substring(0, 150) + '...'
+    }
+    return content
+  },
+
+  generateHtml: (array, ele) => {
+    let result = ''
+
+    if (array.length) {
+      for (let i = 0; i < array.length; i++) {
+        result += '<div class="aside-list-item">'
+
+        if (true && array[i].avatar) {
+          const imgAttr = 'data-lazy-src'
+          const lazyloadNative = ''
+          result += `<a href="${array[i].url}" class="thumbnail"><img ${imgAttr}="${array[i].avatar}" alt="${array[i].nick}" ${lazyloadNative}></a>`
+        }
+
+        result += `<div class="content">
+        <a class="comment" href="${array[i].url}" title="${array[i].content}">${array[i].content}</a>
+        <div class="name"><span>${array[i].nick} / </span><time datetime="${array[i].date}">${btf.diffDate(array[i].date, true)}</time></div>
+        </div></div>`
+      }
+    } else {
+      result += '暂无评论'
+    }
+
+    ele.innerHTML = result
+    window.lazyLoadInstance && window.lazyLoadInstance.update()
+    window.pjax && window.pjax.refresh(ele)
+  },
+
+  newestCommentInit: (name, getComment) => {
+    const $dom = document.querySelector('#card-newest-comments .aside-list')
+    if ($dom) {
+      const data = btf.saveToLocal.get(name)
+      if (data) {
+        newestComments.generateHtml(JSON.parse(data), $dom)
+      } else {
+        getComment($dom)
+      }
+    }
+  },
+
+  run: (name, getComment) => {
+    newestComments.newestCommentInit(name, getComment)
+    btf.addGlobalFn('pjaxComplete', () => newestComments.newestCommentInit(name, getComment), name)
+  }
+}</script><script>// 侧边栏最新评论：卡片进入视口才拉 twikoo（省掉首页 209KB 首屏流量）
+const startNewest = () => {
+  const keyName = 'twikoo-newest-comments'
+  const { changeContent, generateHtml, run } = window.newestComments
+
+  const getComment = ele => {
+    const runTwikoo = () => {
+      twikoo.getRecentComments({
+        envId: 'https://comments.macin.top',
+        region: '',
+        pageSize: 3,
+        includeReply: true
+      }).then(res => {
+        const twikooArray = res.map(e => {
+          return {
+            'content': changeContent(e.comment),
+            'avatar': e.avatar,
+            'nick': e.nick,
+            'url': e.url + '#' + e.id,
+            'date': new Date(e.created).toISOString()
+          }
+        })
+
+        btf.saveToLocal.set(keyName, JSON.stringify(twikooArray), 10/(60*24))
+        generateHtml(twikooArray, ele)
+      }).catch(err => {
+        console.error(err)
+        ele.textContent= "无法获取评论，请确认相关配置是否正确"
+      })
+    }
+
+    if (typeof twikoo === 'object') {
+      runTwikoo()
+    } else {
+      btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(runTwikoo)
+    }
+  }
+
+  run(keyName, getComment)
+}
+
+const _card = document.getElementById('card-newest-comments')
+if (_card && 'IntersectionObserver' in window) {
+  const _io = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)) { _io.disconnect(); startNewest() }
+  }, { rootMargin: '300px' })
+  _io.observe(_card)
+} else {
+  window.addEventListener('load', startNewest, { once: true })
+}</script><script defer src="/js/redirecturl.js?v=3388538c"></script><script defer src="/js/read-experience.js?v=5d206064"></script><script>
+  (function () {
+    var fired = false;
+    var load = function () {
+      if (fired) return;
+      fired = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7304614629052385';
+      document.head.appendChild(s);
+    };
+    ['scroll', 'click', 'touchstart'].forEach(function (e) {
+      window.addEventListener(e, load, { once: true, passive: true });
+    });
+    setTimeout(load, 7000);
+  })();
+</script>
+<script src="/pluginsSrc/pjax/pjax.min.js?v=0.2.8" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([data-fancybox]):not([href="/music/"]):not([href="/no-pjax/"])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || ''
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
+    }
+  })
+})</script><script async data-pjax src="/js/busuanzi-self.js?v=f085b1d0"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script defer src="/js/search/local-search.js?v=80cde620"></script></div></div><script async>window.onload=function(){var a=document.createElement('script'),b=document.getElementsByTagName('script')[0];a.type='text/javascript',a.async=!0,a.src='/sw-register.js?v='+Date.now(),b.parentNode.insertBefore(a,b)};</script></body></html>

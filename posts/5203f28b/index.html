@@ -1,0 +1,777 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>RAID 阵列类型：实用工具推荐 | 极客的赛博空间 | AI、工具、资源、技术</title><meta name="author" content="Geek"><meta name="copyright" content="Geek"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="RAID 阵列类型详解：对比 RAID 0&#x2F;1&#x2F;5&#x2F;6&#x2F;10 的冗余能力、性能、硬盘数量要求与可用容量公式，附典型应用场景，帮你选择最合适的存储方案。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RAID 阵列类型：实用工具推荐">
+<meta property="og:url" content="https://macin.top/posts/5203f28b/">
+<meta property="og:site_name" content="极客的赛博空间 | AI、工具、资源、技术">
+<meta property="og:description" content="RAID 阵列类型详解：对比 RAID 0&#x2F;1&#x2F;5&#x2F;6&#x2F;10 的冗余能力、性能、硬盘数量要求与可用容量公式，附典型应用场景，帮你选择最合适的存储方案。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://macin.top/img/covers/5203f28b.webp">
+<meta property="article:published_time" content="2025-08-25T10:36:00.000Z">
+<meta property="article:modified_time" content="2026-12-10T00:41:22.000Z">
+<meta property="article:author" content="Geek">
+<meta property="article:tag" content="NAS">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://macin.top/img/covers/5203f28b.webp"><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "RAID 阵列类型：实用工具推荐",
+  "url": "https://macin.top/posts/5203f28b/",
+  "image": "https://macin.top/img/covers/5203f28b.webp",
+  "datePublished": "2025-08-25T10:36:00.000Z",
+  "dateModified": "2026-12-10T00:41:22.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Geek",
+      "url": "https://macin.top"
+    }
+  ],
+  "description": "RAID 阵列类型详解：对比 RAID 0/1/5/6/10 的冗余能力、性能、硬盘数量要求与可用容量公式，附典型应用场景，帮你选择最合适的存储方案。",
+  "inLanguage": "zh-CN",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://macin.top/posts/5203f28b/"
+  },
+  "isPartOf": {
+    "@type": "Blog",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://macin.top/img/avatar.png"
+    }
+  },
+  "wordCount": 4103,
+  "timeRequired": "PT10M",
+  "keywords": "NAS",
+  "articleSection": "router"
+}
+</script><link rel="shortcut icon" href="/img/ast.webp"><link rel="canonical" href="https://macin.top/posts/5203f28b/"><link rel="preload" as="image" href="/img/covers/5203f28b.webp" fetchpriority="high"/><link rel="stylesheet" href="/css/index.css?v=c12dae1f"><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1"></noscript><link rel="stylesheet" href="/pluginsSrc/node-snackbar/dist/snackbar.min.css?v=0.1.16" media="print" onload="this.media='all'"><link rel="stylesheet" href="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.css?v=6.1.14" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.json","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":10},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":false,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: '/pluginsSrc/@egjs/infinitegrid/dist/infinitegrid.min.js?v=4.13.0',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: true,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'RAID 阵列类型：实用工具推荐',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="preload" as="image" href="/img/astronaut.webp" fetchpriority="high"><link rel="stylesheet" href="/css/hebing.css?v=cb851be8"><script defer fetchpriority="low" data-domain="macin.top" src="https://pl.2020620.xyz/js/script.tagged-events.outbound-links.js"></script><script defer src="/js/affiliate-track.js?v=17f9574f"></script><script defer src="/js/google-funding-choices.js?v=07bc93c5"></script><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><link rel="dns-prefetch" href="https://comments.macin.top"><link rel="preconnect" href="https://comments.macin.top" crossorigin><script>
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://fundingchoicesmessages.google.com/i/pub-7304614629052385?ers=1';
+      document.head.appendChild(s);
+    };
+    // 首次交互立刻加载；否则 6 秒后再拉（不参与首屏，也不拖慢 load）
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 6000);
+  })();
+</script>
+<script>
+  (function() {
+    function signalGooglefcPresent() {
+      if (!window.frames['googlefcPresent']) {
+        if (document.body) {
+          const iframe = document.createElement('iframe');
+          iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px; display: none;';
+          iframe.name = 'googlefcPresent';
+          document.body.appendChild(iframe);
+        } else {
+          setTimeout(signalGooglefcPresent, 0);
+        }
+      }
+    }
+    signalGooglefcPresent();
+  })();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HVDT2NRNTQ');
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-HVDT2NRNTQ';
+      document.head.appendChild(s);
+    };
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 5000);
+  })();
+</script>
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/atom+xml">
+<link rel="alternate" href="/rss2.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/rss+xml">
+<meta name="keywords" content="NAS">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "RAID 5 和 RAID 6 最少需要几块硬盘？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "RAID 5 最少 3 块，RAID 6 最少 4 块。RAID 5 允许 1 块盘故障，RAID 6 允许 2 块盘同时故障。盘数不够时无法创建对应级别。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "混插不同容量硬盘可用容量怎么算？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "每块盘只有最小值那部分参与阵列，多出来的空间在 RAID 5/6 里通常被浪费，RAID 1/10 里也无法利用。扩容时更稳妥的做法是整组替换同容量盘，而不是随手加一块大盘。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "mdadm 创建 RAID 5 的命令怎么写？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "基本形式是 mdadm --create /dev/md0 --level=5 --raid-devices=3 /dev/sdb1 /dev/sdc1 /dev/sdd1。--raid-devices 必须与实际列出的设备数一致，否则会报参数错误。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "怎么查看软 RAID 的同步或重建进度？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "用 cat /proc/mdstat 观察，重建期间该文件会显示进度百分比和预计剩余时间。成员标记出现 [U_]、[_U] 之类即表示成员缺失。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "开机阵列没有自动组装怎么办？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "多因 initramfs 未包含 mdadm 配置，需更新 initramfs 使配置生效。配置推荐用 mdadm --detail --scan 的输出写入，它记录阵列 UUID 而不是盘符。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "mdadm 报 Device or resource busy 是什么原因？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "该盘已被挂载或已被其他阵列占用。需先卸载或停止旧阵列，再重新执行创建或加入操作。"
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://macin.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "os / hack / kali / router",
+      "item": "https://macin.top/categories/os/hack/kali/router/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "RAID 阵列类型：实用工具推荐",
+      "item": "https://macin.top/posts/5203f28b/"
+    }
+  ]
+}
+</script>
+</head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/astronaut.webp);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/covers/5203f28b.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">极客的赛博空间 | AI、工具、资源、技术</span></a><a class="nav-page-title" href="/"><span class="site-name">RAID 阵列类型：实用工具推荐</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">RAID 阵列类型：实用工具推荐</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-10T00:41:22.000Z" title="更新于 2026-12-10 08:41:22">2026-12-10</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/os/">os</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/hack/">hack</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/hack/kali/">kali</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/os/router/">router</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2.9k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>9分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span><span class="post-meta-separator">|</span><span class="post-meta-commentcount"><i class="far fa-comments fa-fw post-meta-icon"></i><span class="post-meta-label">评论数:</span><a href="/posts/5203f28b/#post-comment" aria-label="评论数"><span id="twikoo-count"><i class="fa-solid fa-spinner fa-spin"></i></span></a></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;本文已发布&quot;,&quot;messageNext&quot;:&quot;天，部分软件/网盘链接可能失效，请以最新评论或作者更新为准。&quot;,&quot;postUpdate&quot;:&quot;2026-12-10 08:41:22&quot;}" hidden></div><p>RAID（独立磁盘冗余阵列）是通过将多个物理硬盘组合起来，以提升存储性能、可靠性或两者兼顾的技术。不同 RAID 类型的特性差异较大，以下从冗余能力、性能、硬盘数量要求等维度进行详细对比：</p>
+<h2 id="各类型对比"><a href="#各类型对比" class="headerlink" title="各类型对比"></a>各类型对比</h2><table>
+<thead>
+<tr>
+<th align="center">RAID 类型</th>
+<th align="center">最少硬盘数</th>
+<th align="center">冗余能力（容错）</th>
+<th align="center">可用容量公式</th>
+<th align="center">读写性能特点</th>
+<th align="center">典型应用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center">RAID 0</td>
+<td align="center">2</td>
+<td align="center">无（单盘故障数据全丢）</td>
+<td align="center">所有硬盘容量之和</td>
+<td align="center">读写速度最快（并行读写）</td>
+<td align="center">非关键数据存储（如视频编辑缓存、临时文件）</td>
+</tr>
+<tr>
+<td align="center">RAID 1</td>
+<td align="center">2</td>
+<td align="center">允许 1 块盘故障（镜像备份）</td>
+<td align="center">单盘最大容量 × 1（取最小盘容量）</td>
+<td align="center">读速提升（双盘并行读），写速与单盘接近（双盘同步写）</td>
+<td align="center">关键数据（如系统盘、财务数据）</td>
+</tr>
+<tr>
+<td align="center">RAID 5</td>
+<td align="center">3</td>
+<td align="center">允许 1 块盘故障（分布式奇偶校验）</td>
+<td align="center">总容量 - 1 块盘容量（取最小盘容量）</td>
+<td align="center">读速较好，写速受校验计算影响（中等）</td>
+<td align="center">中小规模数据存储（如文件服务器、数据库）</td>
+</tr>
+<tr>
+<td align="center">RAID 6</td>
+<td align="center">4</td>
+<td align="center">允许 2 块盘同时故障（双奇偶校验）</td>
+<td align="center">总容量 - 2 块盘容量（取最小盘容量）</td>
+<td align="center">读速与 RAID 5 接近，写速更慢（双校验计算）</td>
+<td align="center">大规模数据存储（如企业级存储、数据归档）</td>
+</tr>
+<tr>
+<td align="center">RAID 10</td>
+<td align="center">4（需偶数）</td>
+<td align="center">每组镜像允许 1 块盘故障（最多同时坏 2 块，需分属不同镜像对）</td>
+<td align="center">总容量 × 1&#x2F;2（取最小盘容量）</td>
+<td align="center">读写速度快（兼具 RAID 0 的并行和 RAID 1 的镜像）</td>
+<td align="center">高 IO 需求场景（如数据库服务器、高并发业务）</td>
+</tr>
+<tr>
+<td align="center">RAID 50</td>
+<td align="center">6</td>
+<td align="center">每个 RAID 5 子组允许 1 块盘故障</td>
+<td align="center">总容量 - 子组数量 × 单盘容量</td>
+<td align="center">读速优秀，写速受校验影响（优于 RAID 5）</td>
+<td align="center">大容量且需性能的场景（如视频存储、数据分析）</td>
+</tr>
+</tbody></table>
+<h2 id="相关链接"><a href="#相关链接" class="headerlink" title="相关链接"></a>相关链接</h2><p> <a target="_blank" rel="noopener external nofollow noreferrer" href="https://kb.synology.cn/zh-cn/DSM/help/DSM/StorageManager/storage_pool_what_is_raid?version=7">Synology 知识中心：选择 RAID 类型</a></p>
+<h2 id="选型时先算清“有效容量”和“重建窗口”"><a href="#选型时先算清“有效容量”和“重建窗口”" class="headerlink" title="选型时先算清“有效容量”和“重建窗口”"></a>选型时先算清“有效容量”和“重建窗口”</h2><p>对比表里的容量公式容易让人只看分子，但实际可用容量受“最小盘容量”约束：混插不同容量的硬盘时，每块盘只有最小值那部分参与阵列，多出来的空间在 RAID 5&#x2F;6 里通常被浪费，在 RAID 1&#x2F;10 里也无法利用。所以扩容时更稳妥的做法是整组替换同容量盘，而不是随手加一块大盘。</p>
+<p>另一个常被忽略的指标是重建（rebuild）时间。RAID 5 只容忍一块盘故障，降级状态下重建需要读取其余全部成员盘，阵列越大、单盘容量越大，重建窗口越长，期间再坏一块就整体失效；RAID 6 的双校验正是为拉长这个窗口而设。这也是大容量机械盘阵列里 RAID 6 比 RAID 5 更常见的原因，与读写性能关系不大。</p>
+<p>还要分清“冗余”和“备份”：RAID 只能应对硬盘物理故障，误删、勒索加密、控制器或整机故障会同时波及所有成员盘。阵列之外仍需独立的备份副本。</p>
+<h2 id="用-mdadm-组软-RAID-的关键参数"><a href="#用-mdadm-组软-RAID-的关键参数" class="headerlink" title="用 mdadm 组软 RAID 的关键参数"></a>用 mdadm 组软 RAID 的关键参数</h2><p>Linux 软 RAID 常用 <code>mdadm</code>。创建阵列的基本形式是：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">mdadm --create /dev/md0 --level=5 --raid-devices=3 /dev/sdb1 /dev/sdc1 /dev/sdd1</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>--level</code>：RAID 级别，对应表中的 0&#x2F;1&#x2F;5&#x2F;6&#x2F;10；RAID 10 用 <code>--level=10</code>，并通过 <code>--layout</code> 指定近&#x2F;远副本布局。</li>
+<li><code>--raid-devices</code>：参与阵列的成员盘数量，必须与实际列出的设备数一致，否则会报参数错误。</li>
+<li>备盘用 <code>--spare-devices</code> 或创建后用 <code>mdadm --add</code> 加入，故障时自动顶替，缩短人工介入时间。</li>
+</ul>
+<p>创建后可用 <code>cat /proc/mdstat</code> 观察同步进度，重建期间该文件会显示进度百分比和预计剩余时间。RAID 10 的成员盘必须成对，数量为偶数，这与表中“需偶数”一致。</p>
+<p>常见报错与原因：</p>
+<ul>
+<li><code>mdadm: cannot open /dev/sdX: Device or resource busy</code>：该盘已被挂载或已被其他阵列占用，需先卸载或停止旧阵列。</li>
+<li><code>mdadm: no devices listed in conf file were found</code>：<code>/etc/mdadm.conf</code> 里的设备名与实际不符，常见于换槽位或改盘符后，用 <code>mdadm --detail --scan</code> 重新生成配置。</li>
+<li>开机阵列未自动组装：多因 initramfs 未包含 mdadm 配置，需更新 initramfs 使配置生效。</li>
+</ul>
+<h2 id="硬件-RAID、软-RAID-与文件系统级冗余的取舍"><a href="#硬件-RAID、软-RAID-与文件系统级冗余的取舍" class="headerlink" title="硬件 RAID、软 RAID 与文件系统级冗余的取舍"></a>硬件 RAID、软 RAID 与文件系统级冗余的取舍</h2><p>硬件 RAID 由独立控制器完成校验计算，对操作系统透明，掉电时有带电池&#x2F;闪存缓存的写缓存保护，适合对写性能敏感且要求系统无关的场景；代价是控制器故障后往往需要同型号卡才能读回阵列，存在厂商锁定。</p>
+<p>软 RAID 依赖 CPU 做校验计算，配置和迁移更自由，阵列元数据写在成员盘上，换机器后通常可直接组装；但写性能受 CPU 和内存带宽影响，且启动盘做软 RAID 需要额外处理引导加载。</p>
+<p>文件系统级方案（如 ZFS、Btrfs 的 RAID-Z&#x2F;mirror）把校验和卷管理交给文件系统，能校验数据完整性并支持快照，但扩容方式和传统 RAID 不同，且各成员盘容量利用规则更严格。选择时应先明确是“要一块大而可靠的块设备”，还是“要带校验和与快照的存储池”，两者的运维习惯差别很大。</p>
+<h2 id="上线前后的几个检查点"><a href="#上线前后的几个检查点" class="headerlink" title="上线前后的几个检查点"></a>上线前后的几个检查点</h2><ul>
+<li>成员盘尽量同型号、同容量、同固件，避免个别盘拖慢整组或提前触发降级。</li>
+<li>开启阵列的定期校验（如 mdadm 的 <code>check</code>&#x2F;<code>repair</code> 巡检），可提前发现不可纠正的读错误，避免重建时才发现坏块。</li>
+<li>监控降级状态：<code>/proc/mdstat</code> 中出现 <code>[U_]</code>、<code>[_U]</code> 之类标记即表示成员缺失，应及时更换。</li>
+<li>写缓存策略要配合 UPS，尤其是启用回写缓存时，意外断电可能造成缓存数据丢失。</li>
+</ul>
+<h2 id="阵列成员盘故障后的替换与回填流程"><a href="#阵列成员盘故障后的替换与回填流程" class="headerlink" title="阵列成员盘故障后的替换与回填流程"></a>阵列成员盘故障后的替换与回填流程</h2><p>发现 <code>/proc/mdstat</code> 中成员标记变为 <code>_</code> 后，先确认故障盘设备名与阵列状态，再用 <code>mdadm --manage --remove</code> 将故障盘从阵列中摘除，然后 <code>mdadm --manage --add</code> 把新盘加入。如果创建时预留了 <code>--spare-devices</code>，热备盘往往已自动顶替，此时原故障盘仍以 <code>faulty</code> 状态挂在阵列里，需要手动移除并补一块新热备，否则阵列会一直缺少备用盘。</p>
+<p>回填速度受阵列重建限速影响。<code>/proc/sys/dev/raid/speed_limit_min</code> 和 <code>speed_limit_max</code> 分别控制重建线程占用的最低、最高带宽，单位是 KB&#x2F;s。在线业务机器上适当调低上限可以避免重建把磁盘带宽吃满导致服务抖动，代价是重建窗口变长，与前面“重建窗口”一节提到的风险直接相关：重建越慢，降级状态的暴露时间越久。</p>
+<p>替换时注意新盘容量不得小于阵列当前的最小成员容量，否则无法加入；同名分区表、残留 RAID 元数据也会导致加入失败，可先用 <code>mdadm --examine</code> 查看盘上是否还有旧阵列信息，必要时 <code>mdadm --zero-superblock</code> 清除后再加入。</p>
+<h2 id="mdadm-配置持久化与开机自动组装"><a href="#mdadm-配置持久化与开机自动组装" class="headerlink" title="mdadm 配置持久化与开机自动组装"></a>mdadm 配置持久化与开机自动组装</h2><p><code>/etc/mdadm.conf</code> 决定系统启动时如何识别并组装已有阵列。推荐用 <code>mdadm --detail --scan</code> 的输出写入配置，它记录的是阵列 UUID 而不是 <code>/dev/sdX</code> 盘符，换槽位或改盘符后依然有效。手工按盘符写配置是“开机不组装”“设备找不到”类报错的常见根源，前面提到的 <code>no devices listed in conf file were found</code> 多与此有关。</p>
+<p>修改配置后需要更新 initramfs，否则早期启动阶段还没有读取到 mdadm 配置，根文件系统所在的阵列无法组装。不同发行版的更新命令不同（如基于 Debian 的系统用 <code>update-initramfs -u</code>），但原则一致：配置变了就重建一次 initramfs。</p>
+<p>阵列元数据存放在成员盘上，把整组盘换到另一台机器时，只要对方内核支持对应级别，通常可以直接 <code>mdadm --assemble --scan</code> 组装起来；若原机器仍在线，应避免两边同时激活同一阵列，否则元数据可能被写乱。</p>
+<h2 id="阵列校验（check-repair）到底在做什么"><a href="#阵列校验（check-repair）到底在做什么" class="headerlink" title="阵列校验（check&#x2F;repair）到底在做什么"></a>阵列校验（check&#x2F;repair）到底在做什么</h2><p><code>check</code> 与 <code>repair</code> 都会顺序读取全部成员盘并核对校验块。区别在于 <code>check</code> 只统计发现的不一致数量，不修改数据；<code>repair</code> 则按多数原则重写校验块，把不一致修正掉。对 RAID 5&#x2F;6 来说，单块盘的不可纠正读错误恰恰是重建时最致命的隐患，定期巡检能提前把它暴露出来，而不是等到降级重建时才发现。</p>
+<p>巡检会带来可观的磁盘 IO，应安排在业务低峰，并通过 <code>sync_action</code> 接口触发，而不是直接操作设备。巡检结束后查看 <code>/proc/mdstat</code> 或内核日志中的 mismatch 计数，若持续出现不一致，需要排查是成员盘老化还是控制器&#x2F;线缆问题，而不是简单反复 repair。</p>
+<p>注意 <code>repair</code> 并不能修复“数据本身写错但校验块也跟着错”的情况，它只保证各成员盘之间自洽。这也是块级 RAID 与带校验和的文件系统方案的本质区别，后者能发现静默数据损坏，前者不能。</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><p><strong>RAID 5 和 RAID 6 最少需要几块硬盘？</strong></p>
+<p>RAID 5 最少 3 块，RAID 6 最少 4 块。RAID 5 允许 1 块盘故障，RAID 6 允许 2 块盘同时故障。盘数不够时无法创建对应级别。</p>
+<p><strong>混插不同容量硬盘可用容量怎么算？</strong></p>
+<p>每块盘只有最小值那部分参与阵列，多出来的空间在 RAID 5&#x2F;6 里通常被浪费，RAID 1&#x2F;10 里也无法利用。扩容时更稳妥的做法是整组替换同容量盘，而不是随手加一块大盘。</p>
+<p><strong>mdadm 创建 RAID 5 的命令怎么写？</strong></p>
+<p>基本形式是 <code>mdadm --create /dev/md0 --level=5 --raid-devices=3 /dev/sdb1 /dev/sdc1 /dev/sdd1</code>。<code>--raid-devices</code> 必须与实际列出的设备数一致，否则会报参数错误。</p>
+<p><strong>怎么查看软 RAID 的同步或重建进度？</strong></p>
+<p>用 <code>cat /proc/mdstat</code> 观察，重建期间该文件会显示进度百分比和预计剩余时间。成员标记出现 <code>[U_]</code>、<code>[_U]</code> 之类即表示成员缺失。</p>
+<p><strong>开机阵列没有自动组装怎么办？</strong></p>
+<p>多因 initramfs 未包含 mdadm 配置，需更新 initramfs 使配置生效。配置推荐用 <code>mdadm --detail --scan</code> 的输出写入，它记录阵列 UUID 而不是盘符。</p>
+<p><strong>mdadm 报 Device or resource busy 是什么原因？</strong></p>
+<p>该盘已被挂载或已被其他阵列占用。需先卸载或停止旧阵列，再重新执行创建或加入操作。</p>
+<h2 id="相关阅读"><a href="#相关阅读" class="headerlink" title="相关阅读"></a>相关阅读</h2><ul>
+<li><a href="/posts/f70642af/">Unraid 教程，磁盘阵列和 ZFS</a></li>
+<li><a href="/posts/25be9d08/">Raid 硬盘阵列读写性能测试：NAS 实用技巧，避坑指南</a></li>
+<li><a href="/posts/79fd5647/">备份 3-2-1 原则：数据备份恢复利器</a></li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://macin.top">Geek</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://macin.top/posts/5203f28b/">https://macin.top/posts/5203f28b/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="external nofollow noreferrer" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://macin.top" target="_blank">极客的赛博空间 | AI、工具、资源、技术</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/NAS/">NAS</a></div><div class="post-share"><div class="addtoany"><div class="a2a_kit a2a_kit_size_32 a2a_default_style"><a class="a2a_button_facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook"></a><a class="a2a_button_x" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="x"></a><a class="a2a_button_wechat" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="wechat"></a><a class="a2a_button_sina_weibo" href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F&amp;title=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP" target="_blank" rel="noopener nofollow" aria-label="sina_weibo"></a><a class="a2a_button_facebook_messenger" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook_messenger"></a><a class="a2a_button_email" href="mailto:?subject=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP&amp;body=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="email"></a><a class="a2a_button_copy_link" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="copy_link"></a><a class="a2a_dd" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="More sharing options"></a></div></div><script>(function () {
+  var loaded = false;
+  function loadA2A() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://static.addtoany.com/menu/page.js';
+    document.head.appendChild(s);
+  }
+  ['scroll', 'touchstart'].forEach(function (e) {
+    window.addEventListener(e, loadA2A, { once: true, passive: true });
+  });
+})();</script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/4c76546d/" title="NAS 常见共享访问协议：NAS 实用技巧，避坑指南"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/4c76546d.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">NAS 常见共享访问协议：NAS 实用技巧，避坑指南</div></div><div class="info-2"><div class="info-item-1">NAS 常见共享访问协议详解：对比 NFS、FTP、SMB、WebDAV 的优缺点与适用场景，帮你根据需求选择最合适的文件共享方案，文末附快速总结。</div></div></div></a><a class="pagination-related" href="/posts/79fd5647/" title="备份 3-2-1 原则：数据备份恢复利器"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/79fd5647.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">备份 3-2-1 原则：数据备份恢复利器</div></div><div class="info-2"><div class="info-item-1">备份 3-2-1 原则：至少 3 份数据备份（原始+本地+异地）、2 种不同存储介质、1 份异地备份，应对硬件故障、误操作与自然灾害的数据安全策略。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/d265d6c7/" title="truenas scale 的 arc 配置"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/d265d6c7.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-01-27</div><div class="info-item-2">truenas scale 的 arc 配置</div></div><div class="info-2"><div class="info-item-1">TrueNAS Scale 的 ARC 大小配置教程：通过 Init/Shutdown Script 调整 zfs_arc_max 与 zfs_arc_sys_free 参数，优化 ZFS 缓存内存占用。</div></div></div></a><a class="pagination-related" href="/posts/9335d985/" title="Unraid 虚拟 Windows：实用工具推荐"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/9335d985.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-09-12</div><div class="info-item-2">Unraid 虚拟 Windows：实用工具推荐</div></div><div class="info-2"><div class="info-item-1">Unraid 虚拟 Windows 教程：以 Windows 10 为例，设置虚拟机管理器下载 VirtIO 驱动，上传 ISO 镜像安装，附 Win10/Win11 资源与自动登录。</div></div></div></a><a class="pagination-related" href="/posts/7fc8ee4/" title="Docker 部署 Alist + SMB 挂载 NAS，网盘与本地文件统一管理"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/7fc8ee4.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2024-08-25</div><div class="info-item-2">Docker 部署 Alist + SMB 挂载 NAS，网盘与本地文件统一管理</div></div><div class="info-2"><div class="info-item-1">Docker 搭建 AList 通过 SMB 挂载 NAS 教程：多存储文件列表/WebDAV 程序，配置 SMB 挂载远程共享，统一管理分散在 NAS 的文件。</div></div></div></a><a class="pagination-related" href="/posts/b71596a4/" title="安卓 ES 文件浏览器 v4.4.3.2 去广告高级版"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/b71596a4.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-09-03</div><div class="info-item-2">安卓 ES 文件浏览器 v4.4.3.2 去广告高级版</div></div><div class="info-2"><div class="info-item-1">安卓 ES 文件浏览器 v4.4.3.2 去广告VIP：号称安卓第一文件管理器（下载超 3 亿次），本地网络文件管理、播放音乐视频、网盘管理、网络诊断。</div></div></div></a><a class="pagination-related" href="/posts/79fd5647/" title="备份 3-2-1 原则：数据备份恢复利器"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/79fd5647.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-08-25</div><div class="info-item-2">备份 3-2-1 原则：数据备份恢复利器</div></div><div class="info-2"><div class="info-item-1">备份 3-2-1 原则：至少 3 份数据备份（原始+本地+异地）、2 种不同存储介质、1 份异地备份，应对硬件故障、误操作与自然灾害的数据安全策略。</div></div></div></a><a class="pagination-related" href="/posts/a998bb59/" title="Unraid 保姆级安装配置教程：从零搭建 NAS"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/a998bb59.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-09-05</div><div class="info-item-2">Unraid 保姆级安装配置教程：从零搭建 NAS</div></div><div class="info-2"><div class="info-item-1">Unraid 特别版物理机安装教程：下载镜像、制作 U 盘、安装系统，稳定使用建议官网镜像试用一月再决定购买，正版无后门升级方便。</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Geek</div><div class="author-info-description">分享 AI 应用、Web3 趋势、VPS 搭建、计算机软硬件及网络技术教程，提供高质量的技术干货。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><a id="card-info-btn" href="/atom.xml"><i class="fa-solid fa-rss"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://t.me/geekchatroom" rel="external nofollow noreferrer" target="_blank" title="Telegram"><i class="fa-brands fa-telegram" style="color: #0088cc;"></i></a><a class="social-icon" href="https://www.facebook.com/Geek-Page-104853555514498" rel="external nofollow noreferrer" target="_blank" title="Facebook"><i class="fa-brands fa-facebook" style="color: #1877F2;"></i></a><a class="social-icon" href="https://www.instagram.com/geek_ig" rel="external nofollow noreferrer" target="_blank" title="Instagram"><i class="fa-brands fa-instagram" style="color: #E4405F;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">联系方式：alpineba@gmail.com</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%90%84%E7%B1%BB%E5%9E%8B%E5%AF%B9%E6%AF%94"><span class="toc-number">1.</span> <span class="toc-text">各类型对比</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E9%93%BE%E6%8E%A5"><span class="toc-number">2.</span> <span class="toc-text">相关链接</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%80%89%E5%9E%8B%E6%97%B6%E5%85%88%E7%AE%97%E6%B8%85%E2%80%9C%E6%9C%89%E6%95%88%E5%AE%B9%E9%87%8F%E2%80%9D%E5%92%8C%E2%80%9C%E9%87%8D%E5%BB%BA%E7%AA%97%E5%8F%A3%E2%80%9D"><span class="toc-number">3.</span> <span class="toc-text">选型时先算清“有效容量”和“重建窗口”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%A8-mdadm-%E7%BB%84%E8%BD%AF-RAID-%E7%9A%84%E5%85%B3%E9%94%AE%E5%8F%82%E6%95%B0"><span class="toc-number">4.</span> <span class="toc-text">用 mdadm 组软 RAID 的关键参数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A1%AC%E4%BB%B6-RAID%E3%80%81%E8%BD%AF-RAID-%E4%B8%8E%E6%96%87%E4%BB%B6%E7%B3%BB%E7%BB%9F%E7%BA%A7%E5%86%97%E4%BD%99%E7%9A%84%E5%8F%96%E8%88%8D"><span class="toc-number">5.</span> <span class="toc-text">硬件 RAID、软 RAID 与文件系统级冗余的取舍</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8A%E7%BA%BF%E5%89%8D%E5%90%8E%E7%9A%84%E5%87%A0%E4%B8%AA%E6%A3%80%E6%9F%A5%E7%82%B9"><span class="toc-number">6.</span> <span class="toc-text">上线前后的几个检查点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%98%B5%E5%88%97%E6%88%90%E5%91%98%E7%9B%98%E6%95%85%E9%9A%9C%E5%90%8E%E7%9A%84%E6%9B%BF%E6%8D%A2%E4%B8%8E%E5%9B%9E%E5%A1%AB%E6%B5%81%E7%A8%8B"><span class="toc-number">7.</span> <span class="toc-text">阵列成员盘故障后的替换与回填流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#mdadm-%E9%85%8D%E7%BD%AE%E6%8C%81%E4%B9%85%E5%8C%96%E4%B8%8E%E5%BC%80%E6%9C%BA%E8%87%AA%E5%8A%A8%E7%BB%84%E8%A3%85"><span class="toc-number">8.</span> <span class="toc-text">mdadm 配置持久化与开机自动组装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%98%B5%E5%88%97%E6%A0%A1%E9%AA%8C%EF%BC%88check-repair%EF%BC%89%E5%88%B0%E5%BA%95%E5%9C%A8%E5%81%9A%E4%BB%80%E4%B9%88"><span class="toc-number">9.</span> <span class="toc-text">阵列校验（check&#x2F;repair）到底在做什么</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">10.</span> <span class="toc-text">常见问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E9%98%85%E8%AF%BB"><span class="toc-number">11.</span> <span class="toc-text">相关阅读</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/e24b1291.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"/></a><div class="content"><a class="title" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款">德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款</a><time datetime="2026-12-08T23:32:09.000Z" title="发表于 2026-12-09 07:32:09">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/016a1f64.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"/></a><div class="content"><a class="title" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操">Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操</a><time datetime="2026-12-08T23:30:36.000Z" title="发表于 2026-12-09 07:30:36">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/109752f5.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"/></a><div class="content"><a class="title" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比">用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比</a><time datetime="2026-12-08T23:30:19.000Z" title="发表于 2026-12-09 07:30:19">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/927e6804.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"/></a><div class="content"><a class="title" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手">zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手</a><time datetime="2026-12-08T00:42:13.000Z" title="发表于 2026-12-08 08:42:13">2026-12-08</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/88679ac0.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"/></a><div class="content"><a class="title" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用">阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用</a><time datetime="2026-12-08T00:41:39.000Z" title="发表于 2026-12-08 08:41:39">2026-12-08</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=19ac06ea"></script><script src="/js/main.js?v=0aaeb0d0"></script><script defer src="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.umd.js?v=6.1.14"></script><script src="/pluginsSrc/instant.page/instantpage.js?v=5.2.0" type="module"></script><script src="/pluginsSrc/vanilla-lazyload/dist/lazyload.iife.min.js?v=19.1.3"></script><script src="/pluginsSrc/node-snackbar/dist/snackbar.min.js?v=0.1.16"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://comments.macin.top',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://comments.macin.top',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !false) {
+    // 自己实现评论区懒加载。
+    // twikoo.all.min.js 有 209KB，评论区却在页面最底部，绝大多数读者
+    // 根本滚不到——首屏就拉这 209KB 纯属浪费带宽，在国内网络下能拖慢
+    // 好几秒。主题自带的 btf.loadComment 在这里不可用：它用
+    // IntersectionObserver 观察 #twikoo-wrap，回调始终不来，评论区
+    // 永远空白（_config.butterfly.yml 里那句注释就是这事的记录）。
+    //
+    // 这里 IO + scroll 双保险：IO 负责正常情况，scroll 兜底（有些环境
+    // IO 不触发），再加一次立即检查（短文章评论区可能一开始就在视口内）。
+    const wrap = document.getElementById('twikoo-wrap')
+    if (!wrap) { loadTwikoo(); return }
+
+    let fired = false
+    const io = 'IntersectionObserver' in window
+      ? new IntersectionObserver(entries => {
+          if (entries.some(e => e.isIntersecting)) fire()
+        }, { rootMargin: '900px 0px' })
+      : null
+
+    function cleanup() {
+      if (io) io.disconnect()
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+    function fire() {
+      if (fired) return
+      fired = true
+      cleanup()
+      loadTwikoo()
+    }
+    function check() {
+      // 提前 900px 预加载，读者滚到时基本已经就绪
+      if (wrap.getBoundingClientRect().top < window.innerHeight + 900) fire()
+    }
+
+    if (io) io.observe(wrap)
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check, { passive: true })
+    check()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><script>window.newestComments = {
+  changeContent: content => {
+    if (content === '') return content
+
+    content = content.replace(/<img.*?src="(.*?)"?[^\>]+>/ig, '[图片]') // replace image link
+    content = content.replace(/<a[^>]+?href=["']?([^"']+)["']?[^>]*>([^<]+)<\/a>/gi, '[链接]') // replace url
+    content = content.replace(/<pre><code>.*?<\/pre>/gi, '[代码]') // replace code
+    content = content.replace(/<code>.*?<\/code>/gi, '[代码]') // replace code
+    content = content.replace(/<[^>]+>/g, "") // remove html tag
+
+    if (content.length > 150) {
+      content = content.substring(0, 150) + '...'
+    }
+    return content
+  },
+
+  generateHtml: (array, ele) => {
+    let result = ''
+
+    if (array.length) {
+      for (let i = 0; i < array.length; i++) {
+        result += '<div class="aside-list-item">'
+
+        if (true && array[i].avatar) {
+          const imgAttr = 'data-lazy-src'
+          const lazyloadNative = ''
+          result += `<a href="${array[i].url}" class="thumbnail"><img ${imgAttr}="${array[i].avatar}" alt="${array[i].nick}" ${lazyloadNative}></a>`
+        }
+
+        result += `<div class="content">
+        <a class="comment" href="${array[i].url}" title="${array[i].content}">${array[i].content}</a>
+        <div class="name"><span>${array[i].nick} / </span><time datetime="${array[i].date}">${btf.diffDate(array[i].date, true)}</time></div>
+        </div></div>`
+      }
+    } else {
+      result += '暂无评论'
+    }
+
+    ele.innerHTML = result
+    window.lazyLoadInstance && window.lazyLoadInstance.update()
+    window.pjax && window.pjax.refresh(ele)
+  },
+
+  newestCommentInit: (name, getComment) => {
+    const $dom = document.querySelector('#card-newest-comments .aside-list')
+    if ($dom) {
+      const data = btf.saveToLocal.get(name)
+      if (data) {
+        newestComments.generateHtml(JSON.parse(data), $dom)
+      } else {
+        getComment($dom)
+      }
+    }
+  },
+
+  run: (name, getComment) => {
+    newestComments.newestCommentInit(name, getComment)
+    btf.addGlobalFn('pjaxComplete', () => newestComments.newestCommentInit(name, getComment), name)
+  }
+}</script><script>// 侧边栏最新评论：卡片进入视口才拉 twikoo（省掉首页 209KB 首屏流量）
+const startNewest = () => {
+  const keyName = 'twikoo-newest-comments'
+  const { changeContent, generateHtml, run } = window.newestComments
+
+  const getComment = ele => {
+    const runTwikoo = () => {
+      twikoo.getRecentComments({
+        envId: 'https://comments.macin.top',
+        region: '',
+        pageSize: 3,
+        includeReply: true
+      }).then(res => {
+        const twikooArray = res.map(e => {
+          return {
+            'content': changeContent(e.comment),
+            'avatar': e.avatar,
+            'nick': e.nick,
+            'url': e.url + '#' + e.id,
+            'date': new Date(e.created).toISOString()
+          }
+        })
+
+        btf.saveToLocal.set(keyName, JSON.stringify(twikooArray), 10/(60*24))
+        generateHtml(twikooArray, ele)
+      }).catch(err => {
+        console.error(err)
+        ele.textContent= "无法获取评论，请确认相关配置是否正确"
+      })
+    }
+
+    if (typeof twikoo === 'object') {
+      runTwikoo()
+    } else {
+      btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(runTwikoo)
+    }
+  }
+
+  run(keyName, getComment)
+}
+
+const _card = document.getElementById('card-newest-comments')
+if (_card && 'IntersectionObserver' in window) {
+  const _io = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)) { _io.disconnect(); startNewest() }
+  }, { rootMargin: '300px' })
+  _io.observe(_card)
+} else {
+  window.addEventListener('load', startNewest, { once: true })
+}</script><script defer src="/js/redirecturl.js?v=3388538c"></script><script defer src="/js/read-experience.js?v=5d206064"></script><script>
+  (function () {
+    var fired = false;
+    var load = function () {
+      if (fired) return;
+      fired = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7304614629052385';
+      document.head.appendChild(s);
+    };
+    ['scroll', 'click', 'touchstart'].forEach(function (e) {
+      window.addEventListener(e, load, { once: true, passive: true });
+    });
+    setTimeout(load, 7000);
+  })();
+</script>
+<script src="/pluginsSrc/pjax/pjax.min.js?v=0.2.8" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([data-fancybox]):not([href="/music/"]):not([href="/no-pjax/"])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || ''
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
+    }
+  })
+})</script><script async data-pjax src="/js/busuanzi-self.js?v=f085b1d0"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script defer src="/js/search/local-search.js?v=80cde620"></script></div></div><script async>window.onload=function(){var a=document.createElement('script'),b=document.getElementsByTagName('script')[0];a.type='text/javascript',a.async=!0,a.src='/sw-register.js?v='+Date.now(),b.parentNode.insertBefore(a,b)};</script></body></html>

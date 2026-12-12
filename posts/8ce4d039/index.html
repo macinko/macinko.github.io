@@ -1,0 +1,757 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>单张 RTX 4090 跑 748B DeepSeek-v4.1-Flash：量化、显存与实测吞吐 | 极客的赛博空间 | AI、工具、资源、技术</title><meta name="author" content="Geek"><meta name="copyright" content="Geek"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="先给结论：单张 24 GB 的 RTX 4090 跑 748B 的 DeepSeek-V4.1-Flash，这件事在 2026 年已经不是理论演示，Axel Labs 放出了完整录制：6,862 个输出 token、91.61 秒、解码阶段 78.76 tok&#x2F;s。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="单张 RTX 4090 跑 748B DeepSeek-v4.1-Flash：量化、显存与实测吞吐">
+<meta property="og:url" content="https://macin.top/posts/8ce4d039/">
+<meta property="og:site_name" content="极客的赛博空间 | AI、工具、资源、技术">
+<meta property="og:description" content="先给结论：单张 24 GB 的 RTX 4090 跑 748B 的 DeepSeek-V4.1-Flash，这件事在 2026 年已经不是理论演示，Axel Labs 放出了完整录制：6,862 个输出 token、91.61 秒、解码阶段 78.76 tok&#x2F;s。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://macin.top/img/covers/8ce4d039.webp">
+<meta property="article:published_time" content="2026-12-04T14:41:59.000Z">
+<meta property="article:modified_time" content="2026-12-04T14:41:59.000Z">
+<meta property="article:author" content="Geek">
+<meta property="article:tag" content="AI">
+<meta property="article:tag" content="AI工具">
+<meta property="article:tag" content="教程">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://macin.top/img/covers/8ce4d039.webp"><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "单张 RTX 4090 跑 748B DeepSeek-v4.1-Flash：量化、显存与实测吞吐",
+  "url": "https://macin.top/posts/8ce4d039/",
+  "image": "https://macin.top/img/covers/8ce4d039.webp",
+  "datePublished": "2026-12-04T14:41:59.000Z",
+  "dateModified": "2026-12-04T14:41:59.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Geek",
+      "url": "https://macin.top"
+    }
+  ],
+  "description": "先给结论：单张 24 GB 的 RTX 4090 跑 748B 的 DeepSeek-V4.1-Flash，这件事在 2026 年已经不是理论演示，Axel Labs 放出了完整录制：6,862 个输出 token、91.61 秒、解码阶段 78.76 tok/s。",
+  "inLanguage": "zh-CN",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://macin.top/posts/8ce4d039/"
+  },
+  "isPartOf": {
+    "@type": "Blog",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "极客的赛博空间",
+    "url": "https://macin.top",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://macin.top/img/avatar.png"
+    }
+  },
+  "wordCount": 4181,
+  "timeRequired": "PT10M",
+  "keywords": "教程,AI,AI工具",
+  "articleSection": "tool"
+}
+</script><link rel="shortcut icon" href="/img/ast.webp"><link rel="canonical" href="https://macin.top/posts/8ce4d039/"><link rel="preload" as="image" href="/img/covers/8ce4d039.webp" fetchpriority="high"/><link rel="stylesheet" href="/css/index.css?v=c12dae1f"><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/pluginsSrc/@fortawesome/fontawesome-free/css/all.min.css?v=7.3.1"></noscript><link rel="stylesheet" href="/pluginsSrc/node-snackbar/dist/snackbar.min.css?v=0.1.16" media="print" onload="this.media='all'"><link rel="stylesheet" href="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.css?v=6.1.14" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!true && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'undefined')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.json","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":10},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":false,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '天',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: {"chs_to_cht":"已切换为繁体中文","cht_to_chs":"已切换为简体中文","day_to_night":"已切换为深色模式","night_to_day":"已切换为浅色模式","bgLight":"#49b1f5","bgDark":"#1f1f1f","position":"bottom-left"},
+  infinitegrid: {
+    js: '/pluginsSrc/@egjs/infinitegrid/dist/infinitegrid.min.js?v=4.13.0',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: true,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: true,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '单张 RTX 4090 跑 748B DeepSeek-v4.1-Flash：量化、显存与实测吞吐',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="preload" as="image" href="/img/astronaut.webp" fetchpriority="high"><link rel="stylesheet" href="/css/hebing.css?v=cb851be8"><script defer fetchpriority="low" data-domain="macin.top" src="https://pl.2020620.xyz/js/script.tagged-events.outbound-links.js"></script><script defer src="/js/affiliate-track.js?v=17f9574f"></script><script defer src="/js/google-funding-choices.js?v=07bc93c5"></script><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><link rel="dns-prefetch" href="https://comments.macin.top"><link rel="preconnect" href="https://comments.macin.top" crossorigin><script>
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://fundingchoicesmessages.google.com/i/pub-7304614629052385?ers=1';
+      document.head.appendChild(s);
+    };
+    // 首次交互立刻加载；否则 6 秒后再拉（不参与首屏，也不拖慢 load）
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 6000);
+  })();
+</script>
+<script>
+  (function() {
+    function signalGooglefcPresent() {
+      if (!window.frames['googlefcPresent']) {
+        if (document.body) {
+          const iframe = document.createElement('iframe');
+          iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px; display: none;';
+          iframe.name = 'googlefcPresent';
+          document.body.appendChild(iframe);
+        } else {
+          setTimeout(signalGooglefcPresent, 0);
+        }
+      }
+    }
+    signalGooglefcPresent();
+  })();
+</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-HVDT2NRNTQ');
+  (function () {
+    var load = function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-HVDT2NRNTQ';
+      document.head.appendChild(s);
+    };
+    var fired = false;
+    var go = function () { if (fired) return; fired = true; load(); };
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach(function (e) {
+      window.addEventListener(e, go, { once: true, passive: true });
+    });
+    setTimeout(go, 5000);
+  })();
+</script>
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/atom+xml">
+<link rel="alternate" href="/rss2.xml" title="极客的赛博空间 | AI、工具、资源、技术" type="application/rss+xml">
+<meta name="keywords" content="教程,AI,AI工具">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "这套方案到底用了什么量化？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "没有额外量化。信源明确写的是使用官方 FP8 + MXFP4 权重，”without re-quantization”，即保持发布精度。常见的 2-bit、4-bit 再量化路线在这份实测里没有被采用。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "24 GB 显存怎么可能装下 748B 模型？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "装不下。显存里只保留当前活跃的工作集（实测占 22.7 / 24.0 GiB），510.3 GB 的权重常驻在主机内存里，引擎进程常驻 468.1 GiB、swap 为 0 B，计算时按需搬运。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "78.76 tok/s 是并发吞吐吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不是。这是单次 chat 请求、thinking 关闭、输出 6,862 token 的解码阶段平均值；端到端含首 token 等待是 74.91 tok/s。并发场景下的吞吐信源没有给出。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "首 token 为什么等了 4.50 秒？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "这 4.50 秒包含冷启动加载和预填充。之后剩余 6,861 个 token 在 87.1076 秒内到达，才算出 78.76 tok/s 的解码速率。首 token 成本和稳态解码要分开看。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "复现需要什么硬件门槛？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "单张活跃 RTX 4090（24 GB）、单路 AMD EPYC 9534、468 GiB 级别的主机内存且 swap 必须为 0。内存容量是硬门槛，128 GB 消费级平台无法通过调参绕过。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "用 llama.cpp 能复现同样的速度吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不能直接等价。信源用的是 Axel Engine，llama.cpp 是通用推理框架（master 分支 12,991 次提交），可以用 GGUF 路线做 offload，但具体的分页策略、预取窗口和启动参数信源未披露，78.76 tok/s 需要你自己重新调优并实测确认。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "相关阅读",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "普通人用 AI 赚钱的 10 种方法：别卖 AI · AutoHedge 部署教程：构建你的自主 AI · 零基础学 AI，先建立一套不会随工具更新而过时的"
+      }
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "首页",
+      "item": "https://macin.top/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "ai / tool",
+      "item": "https://macin.top/categories/ai/tool/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "单张 RTX 4090 跑 748B DeepSeek-v4.1-Flash：量化、显存与实测吞吐",
+      "item": "https://macin.top/posts/8ce4d039/"
+    }
+  ]
+}
+</script>
+</head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/astronaut.webp);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/covers/8ce4d039.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">极客的赛博空间 | AI、工具、资源、技术</span></a><a class="nav-page-title" href="/"><span class="site-name">单张 RTX 4090 跑 748B DeepSeek-v4.1-Flash：量化、显存与实测吞吐</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-robot"></i><span> AI</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/ai/tool/"><span> AI 工具</span></a></li><li><a class="site-page child" href="/categories/ai/agent/"><span> 智能体</span></a></li><li><a class="site-page child" href="/categories/ai/chat/"><span> 对话模型</span></a></li><li><a class="site-page child" href="/categories/ai/media/"><span> 生成与音视频</span></a></li><li><a class="site-page child" href="/categories/ai/local/"><span> 本地部署</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-toolbox"></i><span> 工具</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/tools/software/"><span> 效率工具</span></a></li><li><a class="site-page child" href="/categories/tools/docker/"><span> Docker</span></a></li><li><a class="site-page child" href="/categories/tools/download/"><span> 下载网盘</span></a></li><li><a class="site-page child" href="/categories/tools/nas/"><span> NAS 存储</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-gear"></i><span> 系统</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/os/nas/"><span> NAS 系统</span></a></li><li><a class="site-page child" href="/categories/os/linux/"><span> Linux</span></a></li><li><a class="site-page child" href="/categories/os/android/"><span> Android</span></a></li><li><a class="site-page child" href="/categories/os/macos/"><span> macOS</span></a></li><li><a class="site-page child" href="/categories/os/windows/"><span> Windows</span></a></li><li><a class="site-page child" href="/categories/os/router/"><span> 软路由</span></a></li><li><a class="site-page child" href="/categories/os/ios/"><span> iOS</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-earth"></i><span> 出海赚钱</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/global/vps/"><span> VPS</span></a></li><li><a class="site-page child" href="/categories/global/bank/"><span> 银行开户</span></a></li><li><a class="site-page child" href="/categories/global/crypto/"><span> 加密资产</span></a></li><li><a class="site-page child" href="/categories/global/invest/"><span> 美股投资</span></a></li><li><a class="site-page child" href="/categories/global/sim/"><span> 手机号码</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-globe"></i><span> 互联网</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/web/site/"><span> 网站搭建</span></a></li><li><a class="site-page child" href="/categories/web/cdn/"><span> CDN 加速</span></a></li><li><a class="site-page child" href="/categories/web/panel/"><span> 运维监控</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/categories/proxy/net/"><i class="fa-fw fa-solid fa-paper-plane"></i><span> 科学上网</span></a></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-user-secret"></i><span> 网安</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/categories/hack/kali/"><span> 渗透测试</span></a></li><li><a class="site-page child" href="/categories/hack/leak/"><span> 数据泄露</span></a></li></ul></div><div class="menus_item"><span class="site-page group hide"><i class="fa-fw fa-solid fa-ellipsis"></i><span> 更多</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/tags/"><span> 全部标签</span></a></li><li><a class="site-page child" href="/categories/"><span> 全部分类</span></a></li><li><a class="site-page child" href="/archives/"><span> 归档</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://pl.2020620.xyz/share/macin.top?auth=87oy7bwoFAMjteu40vRpS"><span> 流量分析</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://ipcheck.ing/#/"><span> IP 查询</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://browserleaks.com/dns"><span> DNS 泄漏检测</span></a></li><li><a class="site-page child" target="_blank" rel="noopener external nofollow noreferrer" href="https://test-ipv6.com/"><span> IPv6 测试</span></a></li><li><a class="site-page child" href="/links/"><span> 黑科技网站</span></a></li></ul></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">单张 RTX 4090 跑 748B DeepSeek-v4.1-Flash：量化、显存与实测吞吐</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="fa-fw post-meta-icon fas fa-history"></i><span class="post-meta-label">更新于</span><time datetime="2026-12-04T14:41:59.000Z" title="更新于 2026-12-04 22:41:59">2026-12-04</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/ai/">ai</a><i class="fas fa-angle-right post-meta-separator"></i><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/ai/tool/">tool</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2.7k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>9分钟</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span><span class="post-meta-separator">|</span><span class="post-meta-commentcount"><i class="far fa-comments fa-fw post-meta-icon"></i><span class="post-meta-label">评论数:</span><a href="/posts/8ce4d039/#post-comment" aria-label="评论数"><span id="twikoo-count"><i class="fa-solid fa-spinner fa-spin"></i></span></a></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><div id="post-outdate-notice" data="{&quot;limitDay&quot;:365,&quot;messagePrev&quot;:&quot;本文已发布&quot;,&quot;messageNext&quot;:&quot;天，部分软件/网盘链接可能失效，请以最新评论或作者更新为准。&quot;,&quot;postUpdate&quot;:&quot;2026-12-04 22:41:59&quot;}" hidden></div><p>先给结论：单张 24 GB 的 RTX 4090 跑 748B 的 DeepSeek-V4.1-Flash，这件事在 2026 年已经不是理论演示，Axel Labs 放出了完整录制：6,862 个输出 token、91.61 秒、解码阶段 78.76 tok&#x2F;s。但读这篇复盘之前，先把两个容易被标题党带偏的事实摆正——第一，跑的不是 4-bit 量化版，而是官方 FP8 + MXFP4 原始权重，510.3 GB；第二，跑的也不是”只有一张卡”的机器，而是单卡活跃 + 单路 EPYC 9534 + 468.1 GiB 常驻内存。24 GB 显存装不下 748B，装得下的是”当前活跃层”，其余全在 CPU 内存里做 offload。</p>
+<p>这篇文章拆三件事：显存账怎么算、offload 与分页怎么设计、实测吞吐的边界在哪里。所有数字都来自 Axel Labs 的公开记录，凡是信源没给的部分，我会明确标成”信源未披露”，不替它编。</p>
+<p><strong>一句话结论</strong>：单卡 24 GB 能跑 748B 模型，靠的是”官方低精度权重 + 大容量主机内存 offload + 活跃层驻显存”这套组合拳，78.76 tok&#x2F;s 的解码速度是真实测得的，但它是单请求、thinking 关闭、短上下文条件下的数字，不能直接外推成生产级并发吞吐。</p>
+<h2 id="先算显存账：510-3-GB-权重怎么塞进-22-7-GiB"><a href="#先算显存账：510-3-GB-权重怎么塞进-22-7-GiB" class="headerlink" title="先算显存账：510.3 GB 权重怎么塞进 22.7 GiB"></a>先算显存账：510.3 GB 权重怎么塞进 22.7 GiB</h2><p>Axel Labs 的记录里，模型是 <code>deepseek-ai/DeepSeek-V4.1-Flash-1017</code>，748B 参数，官方发布体积 510.3 GB。录制时的仪表盘显示 GPU 显存占用 22.7 &#x2F; 24.0 GiB，机器上另外三张卡各显示 1 MiB、利用率 0——也就是说，真正在算的只有一张 4090，另外三张纯挂机。</p>
+<p>510.3 GB 对 22.7 GiB，差了两个数量级。所以这套方案的本质不是”把模型压进显存”，而是”每次只把当前要算的那部分搬进显存”。权重以 FP8 + MXFP4 的发布精度放在主机内存里，引擎进程常驻 468.1 GiB、swap 为 0 B。注意这里的单位差异：发布体积写的是 510.3 GB（十进制），常驻内存写的是 468.1 GiB（二进制），两者大致对应同一批权重，不要当成矛盾。</p>
+<p>关键判断：<strong>它没有做再量化</strong>。信源明确写了”official FP8 + MXFP4 weights without re-quantization”。这意味着社区常见的”把 748B 压到 2-bit、质量崩了换速度”那条路，在这份实测里没有被采用。这是这份结果最有价值的地方——速度不是靠牺牲精度换来的。</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>数值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>模型规模</td>
+<td>748B 参数</td>
+<td>DeepSeek-V4.1-Flash-1017</td>
+</tr>
+<tr>
+<td>官方发布体积</td>
+<td>510.3 GB</td>
+<td>FP8 + MXFP4，未再量化</td>
+</tr>
+<tr>
+<td>显存占用</td>
+<td>22.7 &#x2F; 24.0 GiB</td>
+<td>单张 RTX 4090 活跃</td>
+</tr>
+<tr>
+<td>主机常驻内存</td>
+<td>468.1 GiB</td>
+<td>swap 0 B</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>单路 AMD EPYC 9534</td>
+<td>一个 socket</td>
+</tr>
+<tr>
+<td>输出 token</td>
+<td>6,862</td>
+<td>自然停在 <code>&lt;/svg&gt;</code></td>
+</tr>
+<tr>
+<td>首 token 延迟</td>
+<td>4.50 s</td>
+<td></td>
+</tr>
+<tr>
+<td>解码吞吐</td>
+<td>78.76 tok&#x2F;s</td>
+<td></td>
+</tr>
+<tr>
+<td>端到端吞吐</td>
+<td>74.91 tok&#x2F;s</td>
+<td>含首 token 等待</td>
+</tr>
+</tbody></table>
+<h2 id="offload-与分页：24-GB-显存装的是”当前活跃层”"><a href="#offload-与分页：24-GB-显存装的是”当前活跃层”" class="headerlink" title="offload 与分页：24 GB 显存装的是”当前活跃层”"></a>offload 与分页：24 GB 显存装的是”当前活跃层”</h2><p>信源没有披露 Axel Engine 内部的分页粒度，所以任何关于”按层 offload 还是按 block offload、预取窗口多深”的具体说法都只能算推测。能确定的是三件事：权重常驻主机内存、GPU 只保留活跃工作集、swap 用量为 0。第三点尤其重要——一旦开始 swap，延迟会从毫秒级跳到磁盘级，78.76 tok&#x2F;s 这个数字根本不可能出现。</p>
+<p>对想复现的人，这里的第一道坎不是软件配置，是<strong>内存容量</strong>。468.1 GiB 常驻内存意味着你至少需要 512 GB 级别的 DDR5 机器，单路 EPYC 9534 提供了足够的内存通道带宽来喂这个 offload 循环。普通消费级主板插满 128 GB 是不够的，这不是调参能绕过去的硬门槛。</p>
+<p>第二道坎是<strong>内存带宽而非显存带宽</strong>成为瓶颈。每生成一个 token，都要把当前层的权重从主机内存经 PCIe 搬进显存。78.76 tok&#x2F;s 对应的搬运量级，信源没给，但从 4.50 秒首 token 和后面的解码速率差异能看出：首 token 的 4.50 秒包含了一次较重的冷启动加载，之后的稳态解码明显更快。这也是为什么”端到端 74.91”和”解码 78.76”要分开看——批量请求时，首 token 成本会被摊薄，但前提是显存里已经热好了。</p>
+<h2 id="实测吞吐怎么读：78-76-是单请求、短上下文的数字"><a href="#实测吞吐怎么读：78-76-是单请求、短上下文的数字" class="headerlink" title="实测吞吐怎么读：78.76 是单请求、短上下文的数字"></a>实测吞吐怎么读：78.76 是单请求、短上下文的数字</h2><p>Axel Labs 的测量口径写得很清楚：客户端第一个交付里收到 1 个 token，剩下 6,861 个在 87.1076 秒内到达，得出 78.76 tok&#x2F;s 的解码速率；端到端则用全部 6,862 个 token 和 91.6069 秒计算。两次都是对同一次录制请求取平均。</p>
+<p>这个口径意味着什么？<strong>它是单请求、thinking 关闭、提示词很短的场景</strong>。任务是让模型画一个”背着 RTX 4090 的鹈鹕骑自行车”的动画 SVG，输出长度 6,862 token，属于长输出、短输入。长上下文预填充（prefill）的成本在这份数据里几乎没被体现——4.50 秒首 token 里包含了预填充，但输入本身很短。</p>
+<p>信源里还留了一句关键提示：”In a separate benchmark on the same machine, 18 shorter prose…”——同一台机器上另有一组 18 条短散文的基准测试，但公开页面在这里截断了，具体数字信源未完整披露。这恰好说明作者自己也清楚：单一 workload 的吞吐不能代表全部。做容量规划时，把 78.76 tok&#x2F;s 当成”这套硬件在最优 workload 下的上界参考”更稳妥，而不是当成保底值。</p>
+<h2 id="可复现路径：哪些步骤信源支持，哪些要自己补"><a href="#可复现路径：哪些步骤信源支持，哪些要自己补" class="headerlink" title="可复现路径：哪些步骤信源支持，哪些要自己补"></a>可复现路径：哪些步骤信源支持，哪些要自己补</h2><p>严格说，这份信源给的是结果和测量方法，不是逐步操作手册。所以下面这份清单要分成两栏看：一栏是信源能直接支撑的，一栏是需要你按 llama.cpp 这类通用工具链自行补齐的。</p>
+<p>信源直接支撑的部分：用官方 <code>deepseek-ai/DeepSeek-V4.1-Flash-1017</code> 仓库、校验 pinned release manifest 里全部 52 个文件的 SHA-256、使用未经再量化的 FP8 + MXFP4 权重、单路 EPYC 9534 配 468 GiB 级别主机内存、单张活跃 4090。这些是复现的硬约束。</p>
+<p>需要自行补齐的部分：具体的引擎二进制、启动参数、分页策略。llama.cpp 仓库本身提供的是通用 GGUF 推理能力（仓库结构里能看到 <code>convert_hf_to_gguf.py</code>、<code>ggml</code>、<code>tools</code> 等目录，master 分支 12,991 次提交），但它不等于 Axel Engine，用它复现同样的 78.76 tok&#x2F;s 需要你自己调 offload 层数。给一个方向性的示意命令，参数请按你的实际硬件调整：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 示意：GGUF 路线下的 offload 配置方向，非信源中的原始命令</span></span><br><span class="line"><span class="comment"># 目标：极少层上卡，绝大部分权重留在主机内存</span></span><br><span class="line">./llama-cli \</span><br><span class="line">  -m /models/DeepSeek-V4.1-Flash-1017.gguf \</span><br><span class="line">  -ngl 1 \</span><br><span class="line">  --no-mmap \</span><br><span class="line">  -c 4096 \</span><br><span class="line">  -n 6862 \</span><br><span class="line">  -p <span class="string">&quot;Draw an animated SVG of a pelican riding a bicycle with an RTX 4090 strapped to its back.&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>要提醒的坑：<code>-ngl</code> 调大一点就可能 OOM，因为 24 GB 在 748B 面前几乎等于零头；<code>--no-mmap</code> 与否会显著影响首 token 延迟；上下文长度每加一档，KV cache 都要占显存，1024 token 以上的对话很容易把 22.7 GiB 挤爆。这三个参数是复现时最容易翻车的地方。</p>
+<h2 id="什么时候值得这么干，什么时候别"><a href="#什么时候值得这么干，什么时候别" class="headerlink" title="什么时候值得这么干，什么时候别"></a>什么时候值得这么干，什么时候别</h2><p>值得的场景很窄：单用户、长输出、对首 token 延迟不敏感（4.5 秒可接受）、手头已经有一台大内存 EPYC 服务器、只是想验证模型质量或做离线批处理。这种情况下，用一张 4090 加一台现成的大内存机器跑 748B，比租八卡 H100 便宜得多。</p>
+<p>不值得的场景同样明确：任何需要并发、需要低首 token 延迟、需要长上下文的在线服务。78.76 tok&#x2F;s 是单请求的解码平均，并发上来后内存带宽和 PCIe 会同时成为瓶颈，offload 循环的搬运量随 batch 线性增长，吞吐不会线性放大。另外，468.1 GiB 常驻内存意味着这台机器基本被独占，没法和其他服务共享。</p>
+<p>一句话：这是”把不可能变成可能”的技术演示，不是”把昂贵变成便宜”的生产方案。把它当基准测试读，别当部署方案抄。</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><p><strong>这套方案到底用了什么量化？</strong><br>没有额外量化。信源明确写的是使用官方 FP8 + MXFP4 权重，”without re-quantization”，即保持发布精度。常见的 2-bit、4-bit 再量化路线在这份实测里没有被采用。</p>
+<p><strong>24 GB 显存怎么可能装下 748B 模型？</strong><br>装不下。显存里只保留当前活跃的工作集（实测占 22.7 &#x2F; 24.0 GiB），510.3 GB 的权重常驻在主机内存里，引擎进程常驻 468.1 GiB、swap 为 0 B，计算时按需搬运。</p>
+<p><strong>78.76 tok&#x2F;s 是并发吞吐吗？</strong><br>不是。这是单次 chat 请求、thinking 关闭、输出 6,862 token 的解码阶段平均值；端到端含首 token 等待是 74.91 tok&#x2F;s。并发场景下的吞吐信源没有给出。</p>
+<p><strong>首 token 为什么等了 4.50 秒？</strong><br>这 4.50 秒包含冷启动加载和预填充。之后剩余 6,861 个 token 在 87.1076 秒内到达，才算出 78.76 tok&#x2F;s 的解码速率。首 token 成本和稳态解码要分开看。</p>
+<p><strong>复现需要什么硬件门槛？</strong><br>单张活跃 RTX 4090（24 GB）、单路 AMD EPYC 9534、468 GiB 级别的主机内存且 swap 必须为 0。内存容量是硬门槛，128 GB 消费级平台无法通过调参绕过。</p>
+<p><strong>用 llama.cpp 能复现同样的速度吗？</strong><br>不能直接等价。信源用的是 Axel Engine，llama.cpp 是通用推理框架（master 分支 12,991 次提交），可以用 GGUF 路线做 offload，但具体的分页策略、预取窗口和启动参数信源未披露，78.76 tok&#x2F;s 需要你自己重新调优并实测确认。</p>
+<p>相关阅读：<a href="/posts/c47de67a/">普通人用 AI 赚钱的 10 种方法：别卖 AI</a>　·　<a href="/posts/55b2a88e/">AutoHedge 部署教程：构建你的自主 AI</a>　·　<a href="/posts/576f2973/">零基础学 AI，先建立一套不会随工具更新而过时的</a></p>
+<h2 id="相关阅读"><a href="#相关阅读" class="headerlink" title="相关阅读"></a>相关阅读</h2><ul>
+<li><a href="/posts/86ffadb7/">“本地跑 DeepSeek-V3 要多少显存？4 张 RTX 4090 实测量化版推理速度”</a></li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://macin.top">Geek</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://macin.top/posts/8ce4d039/">https://macin.top/posts/8ce4d039/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="external nofollow noreferrer" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://macin.top" target="_blank">极客的赛博空间 | AI、工具、资源、技术</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E6%95%99%E7%A8%8B/">教程</a><a class="post-meta__tags" href="/tags/AI/">AI</a><a class="post-meta__tags" href="/tags/AI%E5%B7%A5%E5%85%B7/">AI工具</a></div><div class="post-share"><div class="addtoany"><div class="a2a_kit a2a_kit_size_32 a2a_default_style"><a class="a2a_button_facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook"></a><a class="a2a_button_x" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="x"></a><a class="a2a_button_wechat" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="wechat"></a><a class="a2a_button_sina_weibo" href="https://service.weibo.com/share/share.php?url=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F&amp;title=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP" target="_blank" rel="noopener nofollow" aria-label="sina_weibo"></a><a class="a2a_button_facebook_messenger" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="facebook_messenger"></a><a class="a2a_button_email" href="mailto:?subject=%E8%8B%B9%E6%9E%9C%20iPhone%20iPad%20iOS%20%E5%BF%85%E5%A4%87%20APP&amp;body=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="email"></a><a class="a2a_button_copy_link" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="copy_link"></a><a class="a2a_dd" href="https://www.addtoany.com/share?linkurl=https%3A%2F%2Fmacin.top%2Fposts%2Ff6384cef%2F" target="_blank" rel="noopener nofollow" aria-label="More sharing options"></a></div></div><script>(function () {
+  var loaded = false;
+  function loadA2A() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://static.addtoany.com/menu/page.js';
+    document.head.appendChild(s);
+  }
+  ['scroll', 'touchstart'].forEach(function (e) {
+    window.addEventListener(e, loadA2A, { once: true, passive: true });
+  });
+})();</script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/posts/b224a7a3/" title="Windows 11 用 VMware Workstation 17.6 装 fnOS 并开启 SSH 的完整流程"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/b224a7a3.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">Windows 11 用 VMware Workstation 17.6 装 fnOS 并开启 SSH 的完整流程</div></div><div class="info-2"><div class="info-item-1">想在飞牛 fnOS 上折腾点什么，先卡在“没有实体 NAS”这一步的人不在少数。买一台两盘位机器要几百上千块，装完发现不喜欢再转手，沉没成本不小。</div></div></div></a><a class="pagination-related" href="/posts/6f956b32/" title="谷歌搜索接入 Gemini 4 Neon：AI Mode 手动切换模型的入口与实际用法"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/6f956b32.webp" onerror="onerror=null;src='/img/404.webp'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">谷歌搜索接入 Gemini 4 Neon：AI Mode 手动切换模型的入口与实际用法</div></div><div class="info-2"><div class="info-item-1">谷歌搜索把 Gemini 4 Neon 接进 AI Mode 这件事，真正值得关心的不是「又上新模型了」，而是入口藏在哪里、切过去之后回答到底差在哪、以及国内用户能不能用得上。</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/posts/d7ce65c4/" title="Anthropic 称今年多数 Claude 模型训练算力低于 10²⁶ FLOPs，近期 AI 能力提升相比算力更依赖于算法改进"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/d7ce65c4.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-05</div><div class="info-item-2">Anthropic 称今年多数 Claude 模型训练算力低于 10²⁶ FLOPs，近期 AI 能力提升相比算力更依赖于算法改进</div></div><div class="info-2"><div class="info-item-1">Anthropic 在 10 月 2 日更新的 Transparency Hub 里放出了一份 Model Report，覆盖从早期的 Claude 3.7 一直到 2026 年 9 月发布的 Sonnet 5.5。</div></div></div></a><a class="pagination-related" href="/posts/d188966d/" title="M4 Mac mini 跑 LM Studio 0.3.12：Qwen3-14B 4bit 量化实测，对比 Ollama 差多少"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/d188966d.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-03</div><div class="info-item-2">M4 Mac mini 跑 LM Studio 0.3.12：Qwen3-14B 4bit 量化实测，对比 Ollama 差多少</div></div><div class="info-2"><div class="info-item-1">M4 Mac mini 是眼下跑本地大模型性价比最高的机器之一，24GB 统一内存能塞下 14B 级别的 4bit 量化模型，功耗还低。</div></div></div></a><a class="pagination-related" href="/posts/aac305c9/" title="AlphaDefect 在杀戮尖塔2 故障机器人 A10 打出 80% 胜率，强化学习怎么训练的"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/aac305c9.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-07</div><div class="info-item-2">AlphaDefect 在杀戮尖塔2 故障机器人 A10 打出 80% 胜率，强化学习怎么训练的</div></div><div class="info-2"><div class="info-item-1">先说清楚一件事：AlphaDefect 这个项目在给定的信源里只留下一个 GitHub 404 页面，没有 README、没有超参表、没有训练曲线。</div></div></div></a><a class="pagination-related" href="/posts/fc75b9bc/" title="dictator-win：Windows 上的 AI 语音听写代理，说啥打啥的本地部署实践"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/fc75b9bc.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-06</div><div class="info-item-2">dictator-win：Windows 上的 AI 语音听写代理，说啥打啥的本地部署实践</div></div><div class="info-2"><div class="info-item-1">Windows 上想「说啥打啥」，能选的方案其实不多：要么是云服务，延迟看网络、隐私看厂商心情；要么自己拼一套本地管线，模型、音频、输入法三头都得自己填坑。</div></div></div></a><a class="pagination-related" href="/posts/b5e98ce9/" title="sarvarbekabdupattoyev&#x2F;dictator-win"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/b5e98ce9.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-05</div><div class="info-item-2">sarvarbekabdupattoyev&#x2F;dictator-win</div></div><div class="info-2"><div class="info-item-1">Dictator for Windows 是一个把「语音转文字」和「AI 代你操作」缝在一起的 Windows 工具。它的定位很直白：一个跑在你电脑本地的 AI agent（作者叫它 Hermes Agent），能在任意应用里把你说的字打出来，也能按你给的权限在 Telegram 里替你读写消息，还</div></div></div></a><a class="pagination-related" href="/posts/a8aefb13/" title="家用本地大模型部署方案怎么选：多设备共享推理的硬件与框架对比"><img class="cover" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/a8aefb13.webp" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-03</div><div class="info-item-2">家用本地大模型部署方案怎么选：多设备共享推理的硬件与框架对比</div></div><div class="info-2"><div class="info-item-1">家里十几口人想共用一套本地大模型，最容易踩的坑不是买不到卡，而是把「能跑起来」当成「全家能同时用」。V2EX 上那个 80 万预算的帖子下面，绝大多数回复都在劝退，但真正有价值的信息藏在几条正经讨论里：4×DGX Spark 跑 DeepSeek-V4.1 Flash 单流 90+tps、总流 30</div></div></div></a></div></div><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="twikoo-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/ast.webp" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Geek</div><div class="author-info-description">分享 AI 应用、Web3 趋势、VPS 搭建、计算机软硬件及网络技术教程，提供高质量的技术干货。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">2743</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">82</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">34</div></a></div><a id="card-info-btn" href="/atom.xml"><i class="fa-solid fa-rss"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://t.me/geekchatroom" rel="external nofollow noreferrer" target="_blank" title="Telegram"><i class="fa-brands fa-telegram" style="color: #0088cc;"></i></a><a class="social-icon" href="https://www.facebook.com/Geek-Page-104853555514498" rel="external nofollow noreferrer" target="_blank" title="Facebook"><i class="fa-brands fa-facebook" style="color: #1877F2;"></i></a><a class="social-icon" href="https://www.instagram.com/geek_ig" rel="external nofollow noreferrer" target="_blank" title="Instagram"><i class="fa-brands fa-instagram" style="color: #E4405F;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">联系方式：alpineba@gmail.com</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%88%E7%AE%97%E6%98%BE%E5%AD%98%E8%B4%A6%EF%BC%9A510-3-GB-%E6%9D%83%E9%87%8D%E6%80%8E%E4%B9%88%E5%A1%9E%E8%BF%9B-22-7-GiB"><span class="toc-number">1.</span> <span class="toc-text">先算显存账：510.3 GB 权重怎么塞进 22.7 GiB</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#offload-%E4%B8%8E%E5%88%86%E9%A1%B5%EF%BC%9A24-GB-%E6%98%BE%E5%AD%98%E8%A3%85%E7%9A%84%E6%98%AF%E2%80%9D%E5%BD%93%E5%89%8D%E6%B4%BB%E8%B7%83%E5%B1%82%E2%80%9D"><span class="toc-number">2.</span> <span class="toc-text">offload 与分页：24 GB 显存装的是”当前活跃层”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%9E%E6%B5%8B%E5%90%9E%E5%90%90%E6%80%8E%E4%B9%88%E8%AF%BB%EF%BC%9A78-76-%E6%98%AF%E5%8D%95%E8%AF%B7%E6%B1%82%E3%80%81%E7%9F%AD%E4%B8%8A%E4%B8%8B%E6%96%87%E7%9A%84%E6%95%B0%E5%AD%97"><span class="toc-number">3.</span> <span class="toc-text">实测吞吐怎么读：78.76 是单请求、短上下文的数字</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%AF%E5%A4%8D%E7%8E%B0%E8%B7%AF%E5%BE%84%EF%BC%9A%E5%93%AA%E4%BA%9B%E6%AD%A5%E9%AA%A4%E4%BF%A1%E6%BA%90%E6%94%AF%E6%8C%81%EF%BC%8C%E5%93%AA%E4%BA%9B%E8%A6%81%E8%87%AA%E5%B7%B1%E8%A1%A5"><span class="toc-number">4.</span> <span class="toc-text">可复现路径：哪些步骤信源支持，哪些要自己补</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%80%BC%E5%BE%97%E8%BF%99%E4%B9%88%E5%B9%B2%EF%BC%8C%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E5%88%AB"><span class="toc-number">5.</span> <span class="toc-text">什么时候值得这么干，什么时候别</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">6.</span> <span class="toc-text">常见问题</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%9B%B8%E5%85%B3%E9%98%85%E8%AF%BB"><span class="toc-number">7.</span> <span class="toc-text">相关阅读</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/e24b1291.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款"/></a><div class="content"><a class="title" href="/posts/e24b1291/" title="德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款">德国 O2 eSIM 保号实测：4.99€ 开卡一年后，我用 Wise 自动续费避开了 15€ 停机罚款</a><time datetime="2026-12-08T23:32:09.000Z" title="发表于 2026-12-09 07:32:09">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/016a1f64.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操"/></a><div class="content"><a class="title" href="/posts/016a1f64/" title="Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操">Wise 账户被风控冻结怎么办：3 类触发原因和申诉材料清单实操</a><time datetime="2026-12-08T23:30:36.000Z" title="发表于 2026-12-09 07:30:36">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/109752f5.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比"/></a><div class="content"><a class="title" href="/posts/109752f5/" title="用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比">用 Wise 收 USDT 再出金到国内银行卡：3 条路径的手续费和合规风险对比</a><time datetime="2026-12-08T23:30:19.000Z" title="发表于 2026-12-09 07:30:19">2026-12-09</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/927e6804.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手"/></a><div class="content"><a class="title" href="/posts/927e6804/" title="zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手">zword 实测：给 AI Agent 用的逆向引擎，整包二进制反编译怎么上手</a><time datetime="2026-12-08T00:42:13.000Z" title="发表于 2026-12-08 08:42:13">2026-12-08</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-lazy-src="/img/covers/88679ac0.webp" onerror="this.onerror=null;this.src='/img/404.webp'" alt="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用"/></a><div class="content"><a class="title" href="/posts/88679ac0/" title="阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用">阿里 HappyWan 视频生成模型上手：单次 45 秒、每秒 0.3 元怎么用</a><time datetime="2026-12-08T00:41:39.000Z" title="发表于 2026-12-08 08:41:39">2026-12-08</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=19ac06ea"></script><script src="/js/main.js?v=0aaeb0d0"></script><script defer src="/pluginsSrc/@fancyapps/ui/dist/fancybox/fancybox.umd.js?v=6.1.14"></script><script src="/pluginsSrc/instant.page/instantpage.js?v=5.2.0" type="module"></script><script src="/pluginsSrc/vanilla-lazyload/dist/lazyload.iife.min.js?v=19.1.3"></script><script src="/pluginsSrc/node-snackbar/dist/snackbar.min.js?v=0.1.16"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const getCount = () => {
+    const countELement = document.getElementById('twikoo-count')
+    if(!countELement) return
+    twikoo.getCommentsCount({
+      envId: 'https://comments.macin.top',
+      region: '',
+      urls: [window.location.pathname],
+      includeReply: false
+    }).then(res => {
+      countELement.textContent = res[0].count
+    }).catch(err => {
+      console.error(err)
+    })
+  }
+
+  const init = (el = document, path = location.pathname) => {
+    twikoo.init({
+      el: el.querySelector('#twikoo-wrap'),
+      envId: 'https://comments.macin.top',
+      region: '',
+      onCommentLoaded: () => {
+        btf.loadLightbox(document.querySelectorAll('#twikoo .tk-content img:not(.tk-owo-emotion)'))
+      },
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    GLOBAL_CONFIG_SITE.pageType === 'post' && getCount()
+
+    isShuoshuo && (window.shuoshuoComment.destroyTwikoo = () => {
+      if (el.children.length) {
+        el.innerHTML = ''
+        el.classList.add('no-comment')
+      }
+    })
+  }
+
+  const loadTwikoo = (el, path) => {
+    if (typeof twikoo === 'object') setTimeout(() => init(el, path), 0)
+    else btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(() => init(el, path))
+  }
+
+  if (isShuoshuo) {
+    'Twikoo' === 'Twikoo'
+      ? window.shuoshuoComment = { loadComment: loadTwikoo }
+      : window.loadOtherComment = loadTwikoo
+    return
+  }
+
+  if ('Twikoo' === 'Twikoo' || !false) {
+    // 自己实现评论区懒加载。
+    // twikoo.all.min.js 有 209KB，评论区却在页面最底部，绝大多数读者
+    // 根本滚不到——首屏就拉这 209KB 纯属浪费带宽，在国内网络下能拖慢
+    // 好几秒。主题自带的 btf.loadComment 在这里不可用：它用
+    // IntersectionObserver 观察 #twikoo-wrap，回调始终不来，评论区
+    // 永远空白（_config.butterfly.yml 里那句注释就是这事的记录）。
+    //
+    // 这里 IO + scroll 双保险：IO 负责正常情况，scroll 兜底（有些环境
+    // IO 不触发），再加一次立即检查（短文章评论区可能一开始就在视口内）。
+    const wrap = document.getElementById('twikoo-wrap')
+    if (!wrap) { loadTwikoo(); return }
+
+    let fired = false
+    const io = 'IntersectionObserver' in window
+      ? new IntersectionObserver(entries => {
+          if (entries.some(e => e.isIntersecting)) fire()
+        }, { rootMargin: '900px 0px' })
+      : null
+
+    function cleanup() {
+      if (io) io.disconnect()
+      window.removeEventListener('scroll', check)
+      window.removeEventListener('resize', check)
+    }
+    function fire() {
+      if (fired) return
+      fired = true
+      cleanup()
+      loadTwikoo()
+    }
+    function check() {
+      // 提前 900px 预加载，读者滚到时基本已经就绪
+      if (wrap.getBoundingClientRect().top < window.innerHeight + 900) fire()
+    }
+
+    if (io) io.observe(wrap)
+    window.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check, { passive: true })
+    check()
+  } else {
+    window.loadOtherComment = loadTwikoo
+  }
+})()</script></div><script>window.newestComments = {
+  changeContent: content => {
+    if (content === '') return content
+
+    content = content.replace(/<img.*?src="(.*?)"?[^\>]+>/ig, '[图片]') // replace image link
+    content = content.replace(/<a[^>]+?href=["']?([^"']+)["']?[^>]*>([^<]+)<\/a>/gi, '[链接]') // replace url
+    content = content.replace(/<pre><code>.*?<\/pre>/gi, '[代码]') // replace code
+    content = content.replace(/<code>.*?<\/code>/gi, '[代码]') // replace code
+    content = content.replace(/<[^>]+>/g, "") // remove html tag
+
+    if (content.length > 150) {
+      content = content.substring(0, 150) + '...'
+    }
+    return content
+  },
+
+  generateHtml: (array, ele) => {
+    let result = ''
+
+    if (array.length) {
+      for (let i = 0; i < array.length; i++) {
+        result += '<div class="aside-list-item">'
+
+        if (true && array[i].avatar) {
+          const imgAttr = 'data-lazy-src'
+          const lazyloadNative = ''
+          result += `<a href="${array[i].url}" class="thumbnail"><img ${imgAttr}="${array[i].avatar}" alt="${array[i].nick}" ${lazyloadNative}></a>`
+        }
+
+        result += `<div class="content">
+        <a class="comment" href="${array[i].url}" title="${array[i].content}">${array[i].content}</a>
+        <div class="name"><span>${array[i].nick} / </span><time datetime="${array[i].date}">${btf.diffDate(array[i].date, true)}</time></div>
+        </div></div>`
+      }
+    } else {
+      result += '暂无评论'
+    }
+
+    ele.innerHTML = result
+    window.lazyLoadInstance && window.lazyLoadInstance.update()
+    window.pjax && window.pjax.refresh(ele)
+  },
+
+  newestCommentInit: (name, getComment) => {
+    const $dom = document.querySelector('#card-newest-comments .aside-list')
+    if ($dom) {
+      const data = btf.saveToLocal.get(name)
+      if (data) {
+        newestComments.generateHtml(JSON.parse(data), $dom)
+      } else {
+        getComment($dom)
+      }
+    }
+  },
+
+  run: (name, getComment) => {
+    newestComments.newestCommentInit(name, getComment)
+    btf.addGlobalFn('pjaxComplete', () => newestComments.newestCommentInit(name, getComment), name)
+  }
+}</script><script>// 侧边栏最新评论：卡片进入视口才拉 twikoo（省掉首页 209KB 首屏流量）
+const startNewest = () => {
+  const keyName = 'twikoo-newest-comments'
+  const { changeContent, generateHtml, run } = window.newestComments
+
+  const getComment = ele => {
+    const runTwikoo = () => {
+      twikoo.getRecentComments({
+        envId: 'https://comments.macin.top',
+        region: '',
+        pageSize: 3,
+        includeReply: true
+      }).then(res => {
+        const twikooArray = res.map(e => {
+          return {
+            'content': changeContent(e.comment),
+            'avatar': e.avatar,
+            'nick': e.nick,
+            'url': e.url + '#' + e.id,
+            'date': new Date(e.created).toISOString()
+          }
+        })
+
+        btf.saveToLocal.set(keyName, JSON.stringify(twikooArray), 10/(60*24))
+        generateHtml(twikooArray, ele)
+      }).catch(err => {
+        console.error(err)
+        ele.textContent= "无法获取评论，请确认相关配置是否正确"
+      })
+    }
+
+    if (typeof twikoo === 'object') {
+      runTwikoo()
+    } else {
+      btf.getScript('/pluginsSrc/twikoo/dist/twikoo.all.min.js?v=1.7.15').then(runTwikoo)
+    }
+  }
+
+  run(keyName, getComment)
+}
+
+const _card = document.getElementById('card-newest-comments')
+if (_card && 'IntersectionObserver' in window) {
+  const _io = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)) { _io.disconnect(); startNewest() }
+  }, { rootMargin: '300px' })
+  _io.observe(_card)
+} else {
+  window.addEventListener('load', startNewest, { once: true })
+}</script><script defer src="/js/redirecturl.js?v=3388538c"></script><script defer src="/js/read-experience.js?v=5d206064"></script><script>
+  (function () {
+    var fired = false;
+    var load = function () {
+      if (fired) return;
+      fired = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7304614629052385';
+      document.head.appendChild(s);
+    };
+    ['scroll', 'click', 'touchstart'].forEach(function (e) {
+      window.addEventListener(e, load, { once: true, passive: true });
+    });
+    setTimeout(load, 7000);
+  })();
+</script>
+<script src="/pluginsSrc/pjax/pjax.min.js?v=0.2.8" defer="defer"></script><script>document.addEventListener('DOMContentLoaded', () => {
+  const pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+
+  window.pjax = new Pjax({
+    elements: 'a:not([target="_blank"]):not([data-fancybox]):not([href="/music/"]):not([href="/no-pjax/"])',
+    selectors: pjaxSelectors,
+    cacheBust: false,
+    analytics: false,
+    scrollRestoration: false
+  })
+
+  const triggerPjaxFn = (val) => {
+    if (!val) return
+    Object.values(val).forEach(fn => {
+      try {
+        fn()
+      } catch (err) {
+        console.debug('Pjax callback failed:', err)
+      }
+    })
+  }
+
+  document.addEventListener('pjax:send', () => {
+    // removeEventListener
+    btf.removeGlobalFnEvent('pjaxSendOnce')
+    btf.removeGlobalFnEvent('themeChange')
+
+    // reset readmode
+    const $bodyClassList = document.body.classList
+    if ($bodyClassList.contains('read-mode')) $bodyClassList.remove('read-mode')
+
+    triggerPjaxFn(window.globalFn.pjaxSend)
+  })
+
+  document.addEventListener('pjax:complete', () => {
+    btf.removeGlobalFnEvent('pjaxCompleteOnce')
+    document.querySelectorAll('script[data-pjax]').forEach(item => {
+      if (!item.parentNode) return
+      const newScript = document.createElement('script')
+      const content = item.text || item.textContent || ''
+      Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+      newScript.appendChild(document.createTextNode(content))
+      item.parentNode.replaceChild(newScript, item)
+    })
+
+    triggerPjaxFn(window.globalFn.pjaxComplete)
+  })
+
+  document.addEventListener('pjax:error', e => {
+    const responseURL = e.request && e.request.responseURL
+    if (e.request && e.request.status === 404) {
+      true
+        ? pjax.loadUrl('/404')
+        : responseURL && (window.location.href = responseURL)
+    } else if (responseURL) {
+      window.location.href = responseURL
+    }
+  })
+})</script><script async data-pjax src="/js/busuanzi-self.js?v=f085b1d0"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script defer src="/js/search/local-search.js?v=80cde620"></script></div></div><script async>window.onload=function(){var a=document.createElement('script'),b=document.getElementsByTagName('script')[0];a.type='text/javascript',a.async=!0,a.src='/sw-register.js?v='+Date.now(),b.parentNode.insertBefore(a,b)};</script></body></html>

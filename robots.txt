@@ -1,0 +1,26 @@
+# robots.txt for macin.top
+#
+# 原则：
+#   - 不阻止 CSS/JS：Google 需要抓取它们才能正确渲染页面、评估 Core Web Vitals，
+#     阻止会导致移动端友好性判定失准（Google 官方明确不建议屏蔽静态资源）
+#   - 不阻止 /tags/ 与 /categories/：这两个是内容聚合页，承担站内发现和
+#     权重传递，禁掉等于自断内链结构
+#   - 分页页改用 noindex 而不是 Disallow，原因见下面 /page/ 那段
+
+User-agent: *
+Allow: /
+
+# 纯静态资源目录，无独立内容价值
+Disallow: /vendors/
+Disallow: /fancybox/
+
+# 分页页故意不写 Disallow，改用 noindex（由 tools/thin-page-seo.js 注入）。
+# 两者不能同时用：被 Disallow 的 URL 爬虫根本不会去抓，也就看不到页面上的
+# noindex，已经进了索引的分页页会永远留在那里删不掉。分页只有 266 个，
+# 抓取预算不是问题，noindex 才能确保它们真正退出索引。
+
+# 站内搜索结果页会产生无限 URL
+Disallow: /*?q=
+
+Sitemap: https://macin.top/sitemap.xml
+Sitemap: https://macin.top/baidusitemap.xml

@@ -1,0 +1,6 @@
+/*!
+ * 自托管访问计数（替代已停止服务的 busuanzi.ibruce.info）
+ * 数据来源：https://comments.macin.top/busuanzi（本机 Twikoo 同域计数器）
+ * 兼容主题里的 #busuanzi_value_site_uv / site_pv / page_pv 三个占位
+ */
+!function(){"use strict";var t=0;function e(t,e){var n=document.getElementById(t);n&&null!=e&&(n.textContent=String(e))}function n(){var n=window.location.pathname||"/",o=/^\/posts\//.test(n),i="__bsz_"+Date.now().toString(36)+t++;window[i]=function(t){try{e("busuanzi_value_site_uv",t.site_uv),e("busuanzi_value_site_pv",t.site_pv),o&&e("busuanzi_value_page_pv",t.page_pv)}finally{try{delete window[i]}catch(t){window[i]=void 0}}};var a="?jsonpCallback="+i+"&page_id="+encodeURIComponent(n)+(o?"&page_pv=1":"")+"&site_pv=1",c=document.createElement("script");c.src="https://comments.macin.top/busuanzi"+a,c.async=!0,c.onerror=function(){try{delete window[i]}catch(t){window[i]=void 0}},(document.body||document.documentElement).appendChild(c)}var o=!1;function i(){o||(o=!0,n())}"loading"===document.readyState?document.addEventListener("DOMContentLoaded",function(){["scroll","click","touchstart"].forEach(function(t){window.addEventListener(t,i,{once:!0,passive:!0})}),setTimeout(i,4e3)},{once:!0}):setTimeout(i,4e3),document.addEventListener("pjax:complete",n)}();

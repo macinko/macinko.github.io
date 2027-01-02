@@ -1,0 +1,30 @@
+# robots.txt for macin.top
+#
+# 原则：
+#   - 不阻止 CSS/JS：Google 需要抓取它们才能正确渲染页面、评估 Core Web Vitals，
+#     阻止会导致移动端友好性判定失准（Google 官方明确不建议屏蔽静态资源）
+#   - 不阻止 /tags/ 与 /categories/：这两个是内容聚合页，承担站内发现和
+#     权重传递，禁掉等于自断内链结构
+#   - 分页页改用 noindex 而不是 Disallow，原因见下面 /page/ 那段
+
+User-agent: *
+Allow: /
+
+# 原来这里 Disallow 了 /vendors/ 和 /fancybox/ 两个「纯静态资源目录」。
+# 但这两个目录在本仓库和主题里都不存在，线上访问也是 404（2026-12-14 实测）。
+# 留着规则的后果：Search Console 里 188 个 URL 永远挂在「已被 robots.txt 屏蔽」，
+# 因为爬虫被挡住，永远看不到它们已经 404 了；另有 3 个页面「已编入索引但被屏蔽」，
+# 同样因为爬不到、读不到页面上的 noindex，永远退不出索引。
+# 删掉规则后 Google 会去抓一次、拿到 404、自己从索引里清掉。
+# 如果将来主题又生成这两个目录，需要把规则加回来——但那是重建判断，不是抄模板。
+
+# 分页页故意不写 Disallow，改用 noindex（由 tools/thin-page-seo.js 注入）。
+# 两者不能同时用：被 Disallow 的 URL 爬虫根本不会去抓，也就看不到页面上的
+# noindex，已经进了索引的分页页会永远留在那里删不掉。分页只有 266 个，
+# 抓取预算不是问题，noindex 才能确保它们真正退出索引。
+
+# 站内搜索结果页会产生无限 URL
+Disallow: /*?q=
+
+Sitemap: https://macin.top/sitemap.xml
+Sitemap: https://macin.top/baidusitemap.xml
